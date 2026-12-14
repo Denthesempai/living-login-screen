@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8">
+<html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Living Login Screen · Темы</title>
+<title>Living Login Screen · Themes</title>
 <link rel="stylesheet" href="../styles/join.css">
 <style>
 *{box-sizing:border-box}
@@ -32,7 +32,7 @@ if(!Object.hasOwn(themes,theme)){
   const config=worldDefaults({id:"preview",title:themes[theme][0]});
   config.screen={...defaultScreen(config),theme,eyebrow:"LIVING LOGIN SCREEN"};
   const native=document.createElement("main");native.id="join-game";native.inert=true;
-  native.innerHTML='<form class="application framed" name="join"><h2>Войти в игру</h2><input name="username" disabled placeholder="Игрок"><input disabled placeholder="Пароль"><footer class="form-footer"><button type="button">Войти в игру</button></footer></form>';
+  native.innerHTML='<form class="application framed" name="join"><h2>Join Game</h2><input name="username" disabled placeholder="Player"><input disabled placeholder="Password"><footer class="form-footer"><button type="button">Join Game</button></footer></form>';
   document.body.append(native);
   mountTheme(config,{baseURL:new URL("../",import.meta.url)});
 }
