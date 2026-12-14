@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Login Screen · Темы</title>
+<link rel="stylesheet" href="../styles/join.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b10}
+body:not(.kll-enabled){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:4px;padding:4px}
+iframe{width:100%;height:430px;border:none}
+body.kll-enabled{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+body.kll-enabled .kll-root {position:relative;inset:auto;height:auto;padding:0;display:block}
+body.kll-enabled .kll-title {width:90%;font-size:30px}
+body.kll-enabled #join-game{position:relative;inset:auto;transform:none;width:min(310px,92vw);display:block;margin:12px auto 0}
+body.kll-enabled .kll-plain,body.kll-enabled .kll-heading{display:none}
+body.kll-enabled h2{margin:0 auto 15px;text-align:center;border:0}
+body.kll-enabled #join-game form.application {position:static;display:block;width:100%;height:auto;margin:0;box-shadow:none}
+form input,form button{width:100%;margin:5px 0}
+</style>
+<body>
+<script type="module">
+import {mountTheme} from "../scripts/theme.mjs";
+import {themes,defaultScreen,worldDefaults} from "../scripts/screen.mjs";
+const theme=new URL(location.href).searchParams.get("theme");
+if(!Object.hasOwn(themes,theme)){
+  for(const key of Object.keys(themes)){
+    const frame=document.createElement("iframe");
+    frame.src="?theme="+key;
+    frame.title=themes[key][0];document.body.append(frame);
+  }
+}else{
+  const config=worldDefaults({id:"preview",title:themes[theme][0]});
+  config.screen={...defaultScreen(config),theme,eyebrow:"LIVING LOGIN SCREEN"};
+  const native=document.createElement("main");native.id="join-game";native.inert=true;
+  native.innerHTML='<form class="application framed" name="join"><h2>Войти в игру</h2><input name="username" disabled placeholder="Игрок"><input disabled placeholder="Пароль"><footer class="form-footer"><button type="button">Войти в игру</button></footer></form>';
+  document.body.append(native);
+  mountTheme(config,{baseURL:new URL("../",import.meta.url)});
+}
+</script></body></html>
