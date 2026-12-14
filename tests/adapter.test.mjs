@@ -54,3 +54,57 @@ test('install, repeat and remove preserve the native template and server code',a
   await rm(resolved,{recursive:true,force:true});
  }
 });
+
+test('Foundry 14+ adapter checks native files before writing and permits removal after updates', async t => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const manifest = JSON.parse(await readFile(path.join(root, 'module.json'), 'utf8'));
+  assert.equal(manifest.compatibility.minimum, '14');
+  assert.equal(manifest.compatibility.maximum, undefined);
+  const reports = path.join(root, 'reports');
+  await mkdir(reports, {recursive:true});
+  const app = await mkdtemp(path.join(reports, 'foundry-app-'));
+  t.after(() => rm(app, {recursive:true, force:true}));
+  const server = path.join(app, 'dist/server/views/join.mjs');
+  const template = path.join(app, 'templates/views/join.hbs');
+  await mkdir(path.dirname(server), {recursive:true});
+  await mkdir(path.dirname(template), {recursive:true});
+  const html = "<template class='auth' id = 'join-game'></template>";
+  const source = 'export default class JoinView { handleGet(req,res){ return res.render("join",{}); } handleSocket(s,cb){cb({});} }';
+  const setVersion = version => writeFile(path.join(app,'package.json'), JSON.stringify({version}));
+  const run = mode => execFileSync(process.execPath, [
+    path.join(root,'tools/install-adapter.mjs'), '--mode',mode,'--foundry-root',app,
+    '--backup-dir',path.join(app,'backups')
+  ], {encoding:'utf8',stdio:'pipe'});
+  await writeFile(server, source);
+  await writeFile(template, html);
+  for (const version of ['14.0.0','14.350','14.369.0','15.1.0']) {
+    await setVersion(version);
+    assert.equal(JSON.parse(run('check')).compatible, true);
+    run('install');
+    assert.equal(JSON.parse(run('check')).screenInstalled, true);
+    run('remove');
+    assert.equal((await readFile(server,'utf8')).trim(), source);
+    assert.equal((await readFile(template,'utf8')).trim(), html);
+  }
+  for (const [version,view,code] of [
+    ['13.999.0',html,source], ['invalid',html,source], ['15.0.0','<main/>',source],
+    ['14.410.0',html,source.replace('handleSocket','otherMethod')],
+    ['14.410.0',html,source.replace('handleGet','otherMethod')],
+    ['14.410.0',html,source.replace('res.render','res.send')]
+  ]) {
+    await setVersion(version);
+    await writeFile(template,view);
+    await writeFile(server,code);
+    assert.throws(() => run('check'), err => JSON.parse(err.stdout).compatible === false);
+    assert.throws(() => run('install'), /Cannot install/);
+    assert.equal(await readFile(template,'utf8'),view);
+    assert.equal(await readFile(server,'utf8'),code);
+  }
+  await writeFile(server,source);
+  run('install');
+  const updated = (await readFile(server,'utf8')).replace('handleSocket','otherMethod');
+  await writeFile(server,updated);
+  assert.throws(() => run('install'), /Cannot install/);
+  run('remove');
+  assert.equal((await readFile(server,'utf8')).trim(),source.replace('handleSocket','otherMethod'));
+});
