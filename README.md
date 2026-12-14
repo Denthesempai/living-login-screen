@@ -1,11 +1,10 @@
 # Living Login Screen
 
-[Русская инструкция](README.ru.md) · [Download v0.5.2](https://github.com/Denthesempai/living-login-screen/releases/tag/v0.5.2) · [Manifest URL](https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json)
+[Русская инструкция](README.ru.md) · [Download v0.5.3](https://github.com/Denthesempai/living-login-screen/releases/tag/v0.5.3) · [Manifest URL](https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json)
 
 Turn the Foundry VTT login page into a party portrait. Characters start as silhouettes and light up as their players join. Click a figure to select its account, then sign in through Foundry's own form. The module works with world accounts, so you can use it with any game system.
 
-> [!IMPORTANT]
-> This release requires **Foundry VTT 14.368.0 and write access to the server installation**. Foundry loads ordinary world modules after login. To customize the earlier join page, install the included server adapter as well as the module. Check with your hosting provider before installing.
+**Foundry VTT 14+** · [Install the module and server adapter](#install) · [Design your first login screen](#your-first-login-screen)
 
 ![Preview of all nine login themes](docs/themes.png)
 
@@ -20,42 +19,96 @@ Turn the Foundry VTT login page into a party portrait. Characters start as silho
 
 ## Install
 
-1. In Foundry Setup, open **Add-on Modules → Install Module**, paste the following Manifest URL and click **Install**.
+You need **Foundry VTT 14+**, a GM account and access to the computer that runs Foundry. Players just open your usual game link.
 
-   ```text
-   https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json
-   ```
+There are two pieces to install. The module gives you the editor inside the world. The adapter loads your design while players are still on the login page. If someone hosts Foundry for you, ask them to do step 2 on the server.
 
-   For manual installation, extract [living-login-screen.zip](https://github.com/Denthesempai/living-login-screen/releases/download/v0.5.2/living-login-screen.zip) into `Data/modules/kailers-living-login/`. Verify that `module.json` is directly inside that folder. The original module ID is retained for existing worlds.
+### 1. Install the module in Foundry
 
-2. Stop Foundry and back up your installation. From the installed module directory, use Node.js 22.12+ or 24 to run these commands. Replace the example path with the folder containing `resources/app`.
+On the Setup screen, open **Add-on Modules → Install Module**. Paste this address into **Manifest URL** and click **Install**.
 
-   ```sh
-   node tools/install-adapter.mjs --mode install --foundry-root "/path/to/Foundry"
-   node tools/install-adapter.mjs --mode check --foundry-root "/path/to/Foundry"
-   ```
+```text
+https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json
+```
 
-   Look for `"screenInstalled":true`. The installer backs up the files in the module's `backups/` directory and adds marked blocks to `resources/app/templates/views/join.hbs` and `resources/app/dist/server/views/join.mjs`.
+Prefer a manual install? Extract [living-login-screen.zip](https://github.com/Denthesempai/living-login-screen/releases/download/v0.5.3/living-login-screen.zip) into `Data/modules/kailers-living-login/`. Keep the original folder name for compatibility with existing worlds.
 
-3. Restart Foundry. In your world, enable **Living Login Screen** under **Manage Modules**, then return to the join page.
+### 2. Connect the login page on the server
 
-## First session
+Stop Foundry and back up your installation. You'll need two folders. They often live in different places.
 
-Open the setup editor on the join page. Enter image paths relative to Data, such as `worlds/my-world/art/hero.webp`. Finish the preview and sign in as GM **in the same tab**. Review the draft and click **Save** to apply it to the world. Players can skip setup. Foundry handles passwords, so accounts without one, including GMs, can leave the field blank.
+| What to find | How to recognize it | What to do there |
+| --- | --- | --- |
+| The module folder | `Data/modules/kailers-living-login` contains `module.json` and `tools` | Open a terminal here. On Windows, open the folder in Explorer, type `powershell` in the address bar and press Enter. |
+| The Foundry application folder | Contains `resources/app`. For a standalone Node.js server, look for `package.json`, `templates` and `dist` together. | Copy this folder's full path. Use it in the commands below. |
 
-To make changes later, open **Game Settings → Living Login Screen → Configure login screen** as GM. You can use the file picker there. Save and reload the join page.
+Run `node --version` in that terminal. Use Node.js 24 or 22.12+. If the command is missing, install Node.js on the server and reopen the terminal.
 
-The join page is public. Active character mappings, image paths, visible widgets and session information can be read before login. Keep private links and secrets out of these fields.
+Here's a Windows example. Replace the path in quotes with **your Foundry application folder** on each line. On Linux, use the same commands with your server path. Run one line at a time.
 
-## Recovery and updates
+```sh
+node tools/install-adapter.mjs --mode check --foundry-root "C:/Program Files/Foundry Virtual Tabletop"
+node tools/install-adapter.mjs --mode install --foundry-root "C:/Program Files/Foundry Virtual Tabletop"
+node tools/install-adapter.mjs --mode check --foundry-root "C:/Program Files/Foundry Virtual Tabletop"
+```
 
-- Open `/join?kll=off` to use Foundry's standard login page.
-- Check the adapter again after updates. The installer targets build 14.368.0 only.
-- Before uninstalling, stop Foundry, run the following command from the module folder, then restart Foundry and remove the module.
+The first check should say `"compatible": true`. It's normal to see `"screenInstalled": false` on a fresh install. The second command backs up the join files and adds the adapter. The last check should say **`"screenInstalled": true`**. You can now start Foundry.
 
-  ```sh
-  node tools/install-adapter.mjs --mode remove --foundry-root "/path/to/Foundry"
-  ```
+### 3. Enable it in your world
+
+Launch your world and sign in as GM. Open **Game Settings → Module Management**, tick **Living Login Screen** and save. Accept the reload if prompted. Choose **Log Out** to return to the player login page. Keep the world running.
+
+## Your first login screen
+
+Start with a title and a theme. You can add all the artwork later.
+
+1. Click **Customize screen** on the login page. Players can click **Close** and join as usual.
+2. In **Appearance**, choose **Pathfinder 2e** and enter *The Silver Coast* under **World title**. This changes the heading players see. Leave **Theme gradient** as the background.
+3. Under **Login form position**, click **Right →**. The small preview now leaves the left side free for your party. You can also drag the form.
+
+![First setup with Pathfinder 2e, The Silver Coast and the login form on the right](docs/setup.png)
+
+4. Click **Done** to see the full page. Use **Edit** to adjust it. At this point only this browser tab has your draft.
+5. **Stay in this tab and sign in as GM.** If the account has no password, leave the field empty. The editor reopens inside the world. Check the preview and click **Save**. That's when everyone gets the new screen.
+6. Open your usual game link in a private window to see what players see. You can stay signed in as GM in the original window.
+
+Already inside the world? Open **Game Settings → Configure Settings → Living Login Screen → Configure login screen**. You can build the whole screen here and click **Save** directly. Each world has its own design.
+
+## Add your party and the next game
+
+**Artwork.** Inside the world, use **+ Custom background** or **Choose logo** to open Foundry's file picker. Before login you can only enter paths to existing files. For example, a file in `Data/worlds/silver-coast/art/mira.webp` goes in as `worlds/silver-coast/art/mira.webp`. Leave off `Data/` and the drive letter.
+
+**Your first character.** Open **Characters → + New character** and choose a transparent PNG or WebP. Set **Display name** to *Mira* and **Primary account** to the player who controls her. Check the suggested account before saving. Drag Mira into the empty space on the left. Clicking her silhouette will select that account in Foundry's form.
+
+- Use **+ Figure** for a companion who appears alongside Mira.
+- Use **+ Variant** for a different look you can switch to.
+- Use **Move to reserve** to keep a character for later.
+
+**Game night.** Under **Session & widgets → Next game**, choose **Specific date** or **Weekly**. Set the date or weekday, your time and your UTC offset. Players see their local time. If your clocks change seasonally, adjust the offset for weekly games.
+
+**Your wiki.** Choose **Link** next to **+ Widget**, click **+ Widget**, enter *Campaign wiki* under **Title** and paste the full HTTPS address into **Link**. Choose **Card** if you also want a banner and a short recap. Click **Save**, then refresh the login page.
+
+The login page is public. Only use images, account names and links you're happy to show before sign-in.
+
+## If something looks wrong
+
+| What you see | What to try |
+| --- | --- |
+| The standard Foundry form alone | Check that the module is enabled in this world, run the adapter check again and restart Foundry after installation. |
+| The editor didn't reopen | The draft belongs to the tab where you clicked **Done**. Signing in as a player clears it. Open the in-game editor as GM to continue. |
+| The logo replaced the title | Remove the logo to show the world title again. |
+| The form moved below the characters | At 1100 pixels wide or less the layout stacks vertically. Widen the browser to see your desktop placement. |
+| You need the standard login | Click **Standard login screen** or append `?kll=off` to the usual `/join` address. |
+
+## Updates and removal
+
+After a Foundry update, run the check again. If it reports `"compatible": true` and `"screenInstalled": false`, stop Foundry, repeat step 2 and restart.
+
+The adapter adds marked blocks to `templates/views/join.hbs` and `dist/server/views/join.mjs` in the application folder. Backups are in the module's `backups/` directory. Before uninstalling the module, stop Foundry and run this from the module folder with your application path. Then restart Foundry and remove the module.
+
+```sh
+node tools/install-adapter.mjs --mode remove --foundry-root "C:/Program Files/Foundry Virtual Tabletop"
+```
 
 ## Development
 
