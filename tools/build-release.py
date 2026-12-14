@@ -14,7 +14,7 @@ if meta["download"] != f"{meta['url']}/releases/download/v{meta['version']}/{nam
 if json.loads((root / "config/kailers.json").read_bytes()) != {}:
     raise ValueError("Use a clean checkout without world configuration")
 files = [
-    "module.json", "README.md", "README.ru.md", "docs/themes.png",
+    "module.json", "README.md", "README.ru.md", "docs/themes.png", "docs/setup.png",
     "config/kailers.json", "tools/install-adapter.mjs", "tools/install-join-adapter.ps1",
     "server/early-view.mjs", "server/site-feed.mjs", "styles/join.css", "styles/roster.css",
     "lang/en.json", "lang/ru.json", "lang/de.json", "lang/es.json",
