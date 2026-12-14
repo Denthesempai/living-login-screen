@@ -1,0 +1,257 @@
+/* Scoped to our successfully mounted join view. Removing this class restores core. */
+body.kll-enabled {
+  margin: 0; min-height: 100dvh; color: #eee9df;
+  background: #10161f; font-family: "Segoe UI", sans-serif;
+}
+.kll-enabled #main-background {background: #10161f !important;}
+.kll-enabled #main-header {display: none !important;}
+.kll-enabled :is(#join-game, #kll-join-shell) {
+  position: fixed; top: 50%; left: 28px; right: auto; transform: translateY(-50%);
+  width: 330px; max-width: 330px; max-height: calc(100dvh - 100px);
+  margin: 0; overflow-y: auto; overflow-x: hidden; padding: 4px;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+  gap: 14px; z-index: 20; scrollbar-width: thin; scrollbar-color: #586578 transparent;
+}
+.kll-enabled :is(#join-game, #kll-join-shell) > * {grid-column: 1 !important; grid-row: auto !important; min-width: 0;}
+.kll-enabled :is(#join-game, #kll-join-shell) .application.framed {
+  box-sizing: border-box; padding: 22px; background: #17212bf2;
+  border: 1px solid #b9a18138; border-radius: 12px; box-shadow: 0 12px 40px #0004;
+}
+.kll-form-loading {min-height: 190px; display: grid; place-items: center; text-align: center; color: #b6a58c; font-size: 13px;}
+.kll-enabled #join-game h2 {font-size: 17px; color: #e4d7be;}
+.kll-enabled #join-game input {
+  min-width: 0; height: 40px; padding: 8px; border: 1px solid #81735e70;
+  border-radius: 5px; background: #0d141c; color: #eee9df;
+  font: 13px "Segoe UI", sans-serif; box-shadow: none;
+}
+.kll-enabled #join-game input::placeholder {color: #8c9398; opacity: 1;}
+.kll-enabled #join-game input:focus {outline: 1px solid #d6bb88; border-color: #b6a58c;}
+.kll-enabled #join-game .form-footer button {
+  height: 40px; border: 1px solid transparent; border-radius: 5px;
+  background: #d6bb88; color: #17212b; box-shadow: none;
+  font: 600 13px "Segoe UI", sans-serif;
+}
+.kll-enabled #join-game .form-footer button:hover {background: #e4cfa7; box-shadow: none;}
+.kll-enabled #join-game .form-footer button:focus-visible {outline: 2px solid #eee9df; outline-offset: 2px;}
+.kll-enabled #join-game .form-footer button:disabled {opacity: .5; cursor: default;}
+.kll-enabled #join-game-world #world-description {max-height: 200px; overflow-y: auto;}
+.kll-enabled #watermark {position: fixed; left: 28px; right: auto; bottom: 12px; width: 330px; z-index: 21; text-align: center;}
+.kll-enabled #watermark #software-version {font: 11px/1.5 "Segoe UI", sans-serif; color: #b7b1a3;}
+.kll-root {
+  position: fixed; inset: 0 0 0 390px; z-index: 5;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto auto;
+  box-sizing: border-box; padding: 24px 18px 22px;
+  background: radial-gradient(ellipse at 48% 62%, #39414b80, transparent 63%),
+    radial-gradient(ellipse at 22% 25%, #80644c22, transparent 50%),
+    linear-gradient(160deg, #1d2730, #10161f 72%);
+  background-position: center; background-size: cover;
+  font-family: "Segoe UI", sans-serif; isolation: isolate;
+}
+.kll-backdrop {position: fixed; inset: 0; z-index: 0; pointer-events: none; background-position: center,center,var(--kll-position,center); background-size: cover,cover,var(--kll-size,cover); background-repeat: no-repeat;}
+/* Keep the flame at 27.5% of the painting in the gap between the form and the first figure. */
+@media (min-width: 1450px) {
+  body.kll-hearth {--kll-size:max(178vh,108vw) auto;--kll-position:calc(27.5% - 27.5vw + max(395px,22vw)) center}
+}
+@media (max-width: 1449px) {
+  body.kll-hearth {--kll-position:28% center}
+}
+.kll-root.kll-with-background {background: transparent;}
+.kll-heading {text-align: center; position: relative; z-index: 2; width: 100%; padding: 0 3px; box-sizing: border-box;}
+.kll-brand {text-align:center;min-width:0}
+.kll-eyebrow {color: #b6a58c; font-size: 9px; font-weight: 500; letter-spacing: .3em;}
+.kll-title {font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 42px; line-height: 1; margin: 4px auto 10px; padding: 0; width: 100%; color: #f0e5d0; border: 0;}
+.kll-logo {display: block; width: 100%; height: auto; filter: drop-shadow(0 3px 14px #0006);}
+.kll-session-time {display: inline-block; max-width: 100%; box-sizing: border-box; font-size: 11px; color: #e6dfce; margin: 0; padding: 9px 10px; border: 1px solid #aa987740; border-radius: 6px; background: #10192388;}
+.kll-connection {text-align: center; font-size: 10px; letter-spacing: .05em; color: #9caaa8; margin: 10px 0 0; min-height: 14px;}
+.kll-root[data-connection="reconnecting"] .kll-connection {color: #d3b88a;}
+.kll-stage-viewport {scrollbar-color:#586578 transparent;min-width: 0; min-height: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;}
+.kll-stage {position: relative; container-type: inline-size; width: 100%; height: 100%; min-height: 0;}
+.kll-stage::before {content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--floor, 94px) - 6px); height: 1px; background: linear-gradient(90deg, transparent, #bba98b4a 30%, #bba98b4a 70%, transparent);}
+.kll-character {
+  appearance: none; position: absolute; bottom: 0; height: 100%;
+  margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: transparent !important; color: #d9d4c9; cursor: inherit;
+  font: inherit; outline: none !important; border: 0 !important; box-shadow: none !important; overflow: visible;
+}
+.kll-character:focus-visible .kll-name {text-decoration: underline; text-underline-offset: 3px;}
+.kll-character[data-selected="true"] .kll-name {color: var(--accent);}
+.kll-character::after {content: ""; position: absolute; bottom: calc(var(--floor, 94px) - 16px); height: 20px; left: 0; right: 0; background: radial-gradient(ellipse, var(--accent), transparent 70%); opacity: 0; filter: blur(7px); pointer-events: none; transition: opacity .35s;}
+.kll-stage[data-hovering="true"] {cursor: pointer;}
+.kll-character:is([data-preview="true"], [data-selected="true"], :focus-visible, [data-state="online"])::after {opacity: .3;}
+.kll-figure {display: block; position: absolute; bottom: var(--floor, 94px); pointer-events: none; overflow: hidden;}
+.kll-figure img {position: absolute; display: block; max-width: none; object-fit: fill; pointer-events: none; user-select: none;}
+.kll-shadow {filter: brightness(0) drop-shadow(0 0 1px #ded2b1aa); opacity: .8; transition: opacity .35s ease-in-out;}
+.kll-color {opacity: 0; transition: opacity .35s ease-in-out;}
+.kll-character:is([data-preview="true"], [data-selected="true"], :focus-visible, [data-state="online"]) .kll-color {opacity: 1;}
+.kll-character:is([data-preview="true"], [data-selected="true"], :focus-visible, [data-state="online"]) .kll-shadow {opacity: 0;}
+.kll-character:is([data-preview="true"], :focus-visible) .kll-shadow {filter: brightness(0) drop-shadow(0 0 2px var(--accent));}
+.kll-caption {position: absolute; bottom: calc(var(--floor, 94px) - 88px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: max-content; max-width: var(--caption-width, 160px); min-height: 72px; line-height: 1.3; pointer-events: none; text-align: center;}
+.kll-caption > :is(.kll-name, .kll-account) {max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
+.kll-name {font-size: 12px; font-weight: 600; color: #ded7c9;}
+.kll-account {font-size: 10px; color: #8c9398;}
+.kll-state {display: flex; align-items: center; gap: 5px; font-size: 10px; color: #959ba1;}
+.kll-state::before {content: ""; display: block; width: 4px; height: 4px; border-radius: 50%; background: #6a737c;}
+.kll-character[data-state="online"] .kll-state {color: var(--accent);}
+.kll-character[data-state="online"] .kll-state::before {background: var(--accent); box-shadow: 0 0 8px var(--accent);}
+.kll-asset-error .kll-name::after {content: " · " attr(data-error); color: #e6a18b;}
+.kll-instruction {font-size: 11px; text-align: center; color: #8c959b; margin: 18px 0 10px;}
+.kll-plain {appearance: none; border: 0; background: transparent; box-shadow: none; width: auto; height: auto; padding: 3px 12px; margin: 0 auto; color: #b7aa94; font: 11px/1.4 "Segoe UI", sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;}
+.kll-plain:hover, .kll-plain:focus-visible {background: transparent; color: #eee0c7; box-shadow: none;}
+.kll-next-session {box-sizing: border-box; width: 100%; border: 1px solid #b9a18138; border-radius: 12px; background: #17212bf2; overflow: hidden; color: #eee9df; font-family: "Segoe UI", sans-serif;}
+.kll-next-session [hidden] {display: none;}
+.kll-session-link {display: block; color: inherit; text-decoration: none;}
+.kll-session-image {display: block; width: 100%; height: auto;}
+.kll-session-label {display: block; margin: 14px 18px 5px; font-size: 10px; text-transform: uppercase; letter-spacing: .15em; color: #aaab9e;}
+.kll-session-name {font: 500 21px/1.2 Georgia, serif; margin: 0 18px 18px; border: 0; color: #ede3d0;}
+.kll-site-links {display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 20px; padding: 14px 10px; border-top: 1px solid #b9a18124; font-size: 11px;}
+.kll-site-links a {color: #c8b692; text-decoration: none;}
+.kll-site-links a:hover {color: #fff1d2; text-decoration: underline;}
+@media (max-width: 1100px) {
+  body.kll-enabled {display:flex;flex-flow:column nowrap;align-items:center;justify-content:flex-start;gap:0;overflow-y:auto;padding:0;height:auto}
+  body.kll-enabled > .kll-root {order:-2;flex:none}
+  body.kll-enabled > #notifications {order:-1;position:sticky;top:8px;flex:none;box-sizing:border-box;width:min(100%,600px);padding:0 20px}
+  body.kll-enabled > #notifications:not(:empty) {margin-top:12px}
+  body.kll-enabled > #notifications > .notification {font-size:12px;line-height:1.28}
+  .kll-root {position: relative; inset: auto; width: 100%; height: auto; min-height: 0; padding: 16px clamp(6px,calc(50vw - 172px),18px) 0; grid-template-columns:minmax(0,1fr); grid-template-rows: auto clamp(250px, 67vw, 510px) auto auto;}
+  .kll-caption {height:80px;gap:3px;text-shadow:0 1px 3px #000}
+  .kll-caption .kll-name {white-space:normal;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.16}
+  .kll-caption .kll-name {font-size:11px}
+  .kll-caption :is(.kll-account,.kll-state) {color:#b7c3ca}
+  .kll-instruction {padding:0 6px;text-wrap:balance;color:#c0c9cd;text-shadow:0 1px 3px #000}
+  .kll-title {font-size: 48px; width: min(72%, 335px); margin: 4px auto 0;}
+  .kll-session-time {font-size: 11px; padding: 9px 12px;}
+  .kll-stage-viewport {width: 100%;}
+  .kll-connection {margin-top: 12px;}
+  .kll-instruction {margin: 8px 0;}
+  .kll-plain {padding:6px 12px}
+  .kll-enabled :is(#join-game, #kll-join-shell) {position: relative; flex:none; top: auto; left: auto; right: auto; transform: none; width: calc(100% - 32px); max-width: 560px; max-height: none; margin: 18px auto 28px; overflow: visible;}
+  .kll-enabled #watermark {position: relative; bottom: auto; left: auto; right: auto; width: 100%; padding-bottom: 12px;}
+}
+@media (prefers-reduced-motion: reduce) {.kll-root *, .kll-root *::after {transition: none !important;}}
+/* World palette. Body properties only exist while this view owns the native form. */
+body.kll-enabled[data-lls] {
+  --lls-muted:color-mix(in srgb,var(--lls-ink) 72%,var(--lls-panel));
+  --lls-line:color-mix(in srgb,var(--lls-accent) 32%,transparent);
+  --lls-card:color-mix(in srgb,var(--lls-panel) 95%,transparent);
+  --lls-radius:10px;
+  color:var(--lls-ink);font-family:var(--lls-font);
+}
+body[data-lls] #main-background {display:none!important}
+body[data-lls] :is(.kll-root,.kll-plain,.kll-heading,.kll-next-session) {font-family:var(--lls-font)}
+body[data-lls] :is(.kll-title,.kll-session-name,#join-game h2) {color:var(--lls-ink);font-family:var(--lls-heading);overflow-wrap:anywhere;line-height:1.08}
+body[data-lls] :is(.kll-logo,.kll-session-image) {max-height:23dvh;object-fit:contain}
+body[data-lls] .kll-session-image {object-fit:cover}
+body[data-lls] :is(.kll-eyebrow,.kll-session-label,.kll-plain,.kll-site-links a) {color:var(--lls-accent);overflow-wrap:anywhere}
+body[data-lls] :is(.kll-instruction,.kll-connection,.kll-form-loading,.kll-account,.kll-state) {color:var(--lls-muted)}
+body[data-lls] :is(.kll-name,.kll-plain:hover,.kll-site-links a:hover) {color:var(--lls-ink)}
+body[data-lls] .kll-character:is([data-selected=true],[data-state=online]) :is(.kll-name,.kll-state) {color:var(--accent)}
+body[data-lls] :is(#join-game,#kll-join-shell) .application.framed,body[data-lls] .kll-next-session,body[data-lls] .kll-session-time {
+  background:var(--lls-card);border-color:var(--lls-line);color:var(--lls-ink);border-radius:var(--lls-radius)
+}
+body[data-lls] .kll-session-time[hidden],.kll-session-label:empty {display:none}
+body[data-lls] #join-game input {
+  background:var(--lls-bg);color:var(--lls-ink);font-family:var(--lls-font);border-color:var(--lls-line)
+}
+body[data-lls] #join-game input::placeholder {color:var(--lls-muted)}
+body[data-lls] #join-game input:focus {outline-color:var(--lls-accent)}
+body[data-lls] #join-game .form-footer button {
+  background:var(--lls-accent);color:var(--lls-bg);font-family:var(--lls-font);border-radius:min(5px,var(--lls-radius))
+}
+body[data-lls] #join-game .form-footer button:hover {filter:brightness(1.13)}
+.kll-session-label:empty + .kll-session-name {margin-top:16px}
+.kll-widget-text {margin:-6px 18px 16px;font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+a.kll-session-link:hover {background:var(--lls-line);color:inherit}
+body[data-lls] .kll-site-links {border:1px solid var(--lls-line);background:var(--lls-card);border-radius:var(--lls-radius);font:13px var(--lls-font);text-align:center}
+.kll-widget-link {min-width:0;overflow-wrap:anywhere}
+body.kll-enabled[data-lls]:not([data-lls=original]) {--lls-radius:2px}
+body[data-lls]:is([data-lls=wh40k],[data-lls=red],[data-lls=rcana],[data-lls=draumarheim]) :is(.kll-title,.kll-session-label,#join-game h2) {text-transform:uppercase;letter-spacing:.065em}
+body[data-lls=rcana] :is(.kll-next-session,#join-game .application.framed) {border:0;border-top:2px solid var(--lls-accent)}
+body[data-lls=rcana] .kll-title {font-weight:bold;font-variant:small-caps}
+body[data-lls=rcana] .kll-title::before {content:"";display:block;width:40px;height:2px;margin:0 auto 10px;background:var(--lls-accent)}
+body[data-lls=wh40k] :is(.kll-next-session,#join-game .application.framed) {border-block:4px double var(--lls-accent)}
+body[data-lls=red] :is(.kll-next-session,#join-game .application.framed) {border-left:4px solid var(--lls-accent);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+body[data-lls=red] .kll-title {font-weight:900;font-style:italic;text-shadow:3px 2px var(--lls-accent)}
+body[data-lls=cthulhu] .kll-title {transform:rotate(-2deg);text-shadow:1px 2px 6px var(--lls-accent)}
+body[data-lls=vampire] :is(.kll-title,.kll-session-name) {font-style:italic;font-variant:small-caps;text-shadow:0 3px 20px var(--lls-accent)}
+body[data-lls=draumarheim] .kll-title::after {content:"ᚱ ᛟ ᚾ";display:block;font:16px serif;margin:9px auto;color:var(--lls-accent)}
+body[data-lls=pf2e] :is(#join-game .application.framed,.kll-next-session) {outline:1px solid var(--lls-line);outline-offset:-6px;border-radius:20px 2px}
+body[data-lls=dnd] :is(#join-game .application.framed,.kll-next-session) {border-block:3px double var(--lls-accent);border-radius:2px 16px}
+body[data-lls=dnd] .kll-title {font-variant:small-caps;font-weight:bold}
+.lls-empty :is(.kll-stage-viewport,.kll-instruction),.lls-scene :is(.kll-stage::before,.kll-character::after) {display:none}
+.lls-scene .kll-character {pointer-events:none}
+.lls-scene .kll-caption {text-shadow:0 1px 4px #000;background:color-mix(in srgb,var(--lls-bg) 64%,transparent);border-radius:5px;padding:4px}
+@media(min-width:1101px){
+  body[data-lls] :is(#join-game,#kll-join-shell) {
+    box-sizing:border-box;left:calc(28px + (100vw - 56px)*var(--lls-fx));
+    top:calc(24px + (100dvh - 86px)*var(--lls-fy));transform:translate(calc(-1 * var(--lls-x)),calc(-1 * var(--lls-y)));
+  }
+  body[data-lls] #watermark {left:calc(28px + (100vw - 386px)*var(--lls-fx));pointer-events:none}
+  .lls-scene .kll-root {inset:0;padding:0;display:block}
+  .lls-scene .kll-stage-viewport {position:absolute;inset:0;overflow:hidden}
+  .lls-scene .kll-instruction,.lls-scene .kll-plain {position:absolute;left:50%;transform:translateX(-50%);bottom:24px}
+  .lls-scene .kll-plain {bottom:6px;z-index:2}
+  .lls-empty .kll-root {inset:0;display:flex;align-items:end;padding-bottom:8px}
+  .lls-empty .kll-plain {margin:0 auto}
+  body[data-lls]:is(.lls-scene,.lls-empty) #watermark {left:8px;width:auto}
+}
+@media(max-width:1100px){
+  .lls-empty .kll-root {grid-template-rows:auto auto}
+  body[data-lls] .kll-title {font-size:clamp(26px,8vw,42px)}
+}
+/* Lightweight, local backdrops when a GM hasn't chosen artwork. */
+body[data-lls] .kll-root:not(.kll-with-background) {background:transparent}
+body[data-lls] .kll-root:not(.kll-with-background)::before,
+body[data-lls] .kll-root:not(.kll-with-background)::after {
+  content:"";position:fixed;pointer-events:none;z-index:-1;inset:0;
+}
+body[data-lls] .kll-root:not(.kll-with-background)::before {
+  background:radial-gradient(ellipse at 68% 30%,color-mix(in srgb,var(--lls-accent) 13%,transparent),transparent 62%),linear-gradient(145deg,var(--lls-panel),var(--lls-bg) 80%);
+}
+body[data-lls] .kll-root:not(.kll-with-background)::after {
+  color:var(--lls-accent);opacity:.28;inset:16px;border:1px solid var(--lls-line);
+  background:linear-gradient(currentColor,currentColor) left top/55px 1px,
+    linear-gradient(currentColor,currentColor) left top/1px 55px,
+    linear-gradient(currentColor,currentColor) right bottom/55px 1px,
+    linear-gradient(currentColor,currentColor) right bottom/1px 55px;
+  background-repeat:no-repeat
+}
+body[data-lls=rcana] .kll-root:not(.kll-with-background)::after {
+  background:linear-gradient(105deg,transparent 16%,currentColor 16.08%,transparent 16.16%),
+    linear-gradient(105deg,transparent 19%,currentColor 19.08%,transparent 19.16%),
+    linear-gradient(105deg,transparent 22%,currentColor 22.08%,transparent 22.16%),
+    linear-gradient(165deg,transparent 53%,currentColor 53.1%,transparent 53.22%);
+  border-block-color:currentColor;border-inline:none;
+  mask-image:linear-gradient(0deg,#000,transparent 13%,#000 46%,transparent 76%,#000)
+}
+body[data-lls=red] .kll-root:not(.kll-with-background)::after {
+  background:repeating-linear-gradient(45deg,transparent 0 8px,currentColor 8px 11px) left bottom/24% 14px no-repeat,
+    linear-gradient(125deg,transparent 73%,currentColor 73% 73.3%,transparent 73.3% 75%,currentColor 75% 76%,transparent 76%),
+    repeating-linear-gradient(0deg,transparent 0 4px,var(--lls-line) 4px 5px);
+  border-left:5px solid currentColor
+}
+body[data-lls=wh40k] .kll-root:not(.kll-with-background)::after {
+  border-block:4px double currentColor;
+  background:repeating-linear-gradient(-45deg,currentColor 0 14px,transparent 14px 28px) left 7px/100% 10px no-repeat,
+    repeating-linear-gradient(-45deg,currentColor 0 14px,transparent 14px 28px) left calc(100% - 7px)/100% 10px no-repeat;
+}
+body[data-lls=cthulhu] .kll-root:not(.kll-with-background)::after,
+body[data-lls=pf2e] .kll-root:not(.kll-with-background)::after {
+  background:repeating-radial-gradient(circle at 18% 55%,transparent 0 79px,currentColor 80px,transparent 81px 84px,currentColor 85px,transparent 86px 165px);
+  mask-image:linear-gradient(120deg,#000,transparent 60%);border:none
+}
+body[data-lls=dnd] .kll-root:not(.kll-with-background)::after {border:4px double currentColor;border-radius:4px 54px}
+body[data-lls=vampire] .kll-root:not(.kll-with-background)::after {
+  background:repeating-radial-gradient(ellipse 20% 140% at 50% 140%,transparent 0 85%,var(--lls-line) 85.4%,transparent 86% 96%,var(--lls-line) 97%,transparent 98% 103%);
+  border-top:2px solid currentColor
+}
+body[data-lls=draumarheim] .kll-root:not(.kll-with-background)::after {
+  background:linear-gradient(42deg,var(--lls-line) 28%,transparent 28.1%),linear-gradient(-40deg,var(--lls-line) 35%,transparent 35.1%);
+  border:1px solid currentColor
+}
+@media(min-width:1101px){
+  body[data-lls].lls-empty .kll-root {display:flex;justify-content:center;align-items:end}
+  body[data-lls].lls-empty .kll-plain {position:static;transform:none;padding:3px 14px;background:var(--lls-bg)}
+}
+@media(max-width:1100px){
+  body[data-lls] .kll-root:not(.kll-with-background)::after {inset:6px}
+}
