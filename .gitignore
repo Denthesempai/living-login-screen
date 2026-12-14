@@ -1,0 +1,8 @@
+/backups/
+/reports/
+/dist/
+/node_modules/
+*.zip
+*.backup
+*.log
+.env*
