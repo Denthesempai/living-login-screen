@@ -1,6 +1,6 @@
-import {t} from "./i18n.mjs?v=0.5.2";
+import {t} from "./i18n.mjs?v=0.6.2";
 export const ID = "kailers-living-login";
-import {artURL} from "./presence.mjs?v=0.5.2";
+import {artURL} from "./presence.mjs?v=0.6.2";
 
 export const themes = {
   original:["Original · Kailers", "#10161f","#17212b","#eee9df","#d6bb88",'Georgia, serif','"Segoe UI", sans-serif'],
@@ -101,7 +101,20 @@ export function setupKey(worldId) {
   return ID+".setup:"+new URL("../",import.meta.url).pathname+":"+worldId;
 }
 export async function editorSources(config) {
-  if(!config.site) return {backgrounds:[{src:"",label:t("gradient")}],sets:[],costumes:{}};
+  if(!config.site) {
+    const defaults={backgrounds:[{src:"",label:t("gradient")}],sets:[],costumes:{}};
+    // Optional public, world-specific wardrobe. Never publish hidden GM costumes.
+    if (!config.characters?.length || !/^[a-zA-Z0-9_-]+$/.test(config.worldId)) return defaults;
+    try {
+      const res = await fetch(new URL("config/wardrobes.json",base),{cache:"no-store"});
+      if (res.ok) {
+        const catalog = await res.json();
+        const wardrobe = Object.hasOwn(catalog,config.worldId) && catalog[config.worldId];
+        if (wardrobe && typeof wardrobe === "object" && !Array.isArray(wardrobe)) defaults.wardrobe=wardrobe;
+      }
+    } catch { /* Missing optional data leaves the normal picker available. */ }
+    return defaults;
+  }
   const reply=await fetch(new URL("config/appearance.json",base),{cache:"no-store"});
   if(!reply.ok) throw new Error(t("readVariants"));
   const presets=await reply.json();

@@ -110,6 +110,18 @@
 .kr-widget.kr-muted .kr-row strong {color:#b4bdc8}
 .kr-widget .kr-row button {white-space:normal;height:auto;min-height:30px}
 .kr-grid button,.kr-tabs button {overflow-wrap:anywhere}
+.kr-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+.kr-bg-edit {display:grid;gap:12px}
+.kr-bg-edit .kr-bg-share {display:flex;align-items:center;gap:9px;cursor:pointer}
+.kr-bg-edit input[type=checkbox] {width:18px;height:18px;flex:none;accent-color:var(--kr-gold)}
+.kr-bg-edit button {justify-self:start}
+.kr-bg-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:10px}
+.kr-root button.kr-bg-tile {width:100%;height:auto;overflow:hidden;padding:0;background:#111b26;text-align:left}
+.kr-bg-tile[aria-pressed=true] {border-color:var(--kr-gold);color:var(--kr-gold)}
+.kr-bg-image {aspect-ratio:16/9;background:linear-gradient(145deg,#293849,#10161f)}
+.kr-bg-image img {width:100%;height:100%;object-fit:cover;border:0}
+.kr-bg-tile span {display:block;padding:7px 8px;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+@container (max-width:520px) {.kr-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}}
 .kr-actions button {max-width:100%;height:auto;min-height:30px;white-space:normal}
 
 .kr-widget-heading {display:flex;gap:8px;align-items:center;color:var(--kr-gold)}

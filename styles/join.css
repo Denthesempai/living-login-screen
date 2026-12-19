@@ -19,13 +19,15 @@ body.kll-enabled {
 }
 .kll-form-loading {min-height: 190px; display: grid; place-items: center; text-align: center; color: #b6a58c; font-size: 13px;}
 .kll-enabled #join-game h2 {font-size: 17px; color: #e4d7be;}
-.kll-enabled #join-game input {
+.kll-enabled #join-game :is(input, select[name="userId"]) {
   min-width: 0; height: 40px; padding: 8px; border: 1px solid #81735e70;
   border-radius: 5px; background: #0d141c; color: #eee9df;
   font: 13px "Segoe UI", sans-serif; box-shadow: none;
 }
 .kll-enabled #join-game input::placeholder {color: #8c9398; opacity: 1;}
-.kll-enabled #join-game input:focus {outline: 1px solid #d6bb88; border-color: #b6a58c;}
+.kll-enabled #join-game :is(input, select[name="userId"]):focus {outline: 1px solid #d6bb88; border-color: #b6a58c;}
+.kll-enabled #join-game select[name="userId"] option {background:var(--lls-bg,#0d141c);color:var(--lls-ink,#eee9df)}
+.kll-enabled #join-game select[name="userId"] option:disabled {color:var(--lls-muted,#8c9398)}
 .kll-enabled #join-game .form-footer button {
   height: 40px; border: 1px solid transparent; border-radius: 5px;
   background: #d6bb88; color: #17212b; box-shadow: none;
@@ -149,11 +151,11 @@ body[data-lls] :is(#join-game,#kll-join-shell) .application.framed,body[data-lls
   background:var(--lls-card);border-color:var(--lls-line);color:var(--lls-ink);border-radius:var(--lls-radius)
 }
 body[data-lls] .kll-session-time[hidden],.kll-session-label:empty {display:none}
-body[data-lls] #join-game input {
+body[data-lls] #join-game :is(input, select[name="userId"]) {
   background:var(--lls-bg);color:var(--lls-ink);font-family:var(--lls-font);border-color:var(--lls-line)
 }
 body[data-lls] #join-game input::placeholder {color:var(--lls-muted)}
-body[data-lls] #join-game input:focus {outline-color:var(--lls-accent)}
+body[data-lls] #join-game :is(input, select[name="userId"]):focus {outline-color:var(--lls-accent)}
 body[data-lls] #join-game .form-footer button {
   background:var(--lls-accent);color:var(--lls-bg);font-family:var(--lls-font);border-radius:min(5px,var(--lls-radius))
 }
@@ -254,4 +256,57 @@ body[data-lls=draumarheim] .kll-root:not(.kll-with-background)::after {
 }
 @media(max-width:1100px){
   body[data-lls] .kll-root:not(.kll-with-background)::after {inset:6px}
+}
+
+/* Personal fitting room. Keep the scene visible while the form is inert. */
+.kll-view-actions {display:flex;flex-flow:row wrap;align-items:center;justify-content:center;gap:4px 10px}
+.kll-view-actions .kll-plain {margin:0}
+.kll-view-actions .kll-wardrobe-open, .kll-wardrobe button {
+  appearance:none;width:auto;height:auto;min-height:32px;line-height:1.3;padding:6px 12px;
+  font:600 12px/1.35 var(--lls-font);color:var(--lls-accent);background:var(--lls-card);
+  border:1px solid var(--lls-line);border-radius:7px;box-shadow:none;cursor:pointer;margin:0;
+}
+.kll-view-actions button:hover,.kll-wardrobe button:hover {border-color:var(--lls-accent);color:var(--lls-ink)}
+:is(.kll-view-actions,.kll-wardrobe) :is(button,select):focus-visible {outline:2px solid var(--lls-accent);outline-offset:2px}
+.kll-fitting .kll-color {opacity:1}
+.kll-fitting .kll-shadow {opacity:0}
+.kll-backdrop.kll-location {
+  --kll-position:center bottom;
+  height:min(100dvh,var(--kll-scene-height,100dvh));bottom:auto;
+  mask-image:linear-gradient(#000 83%,transparent);
+}
+body.kll-early:has(.kll-location) {background:var(--lls-bg)!important}
+dialog.kll-wardrobe {
+  box-sizing:border-box;position:fixed;inset:0 auto 0 22px;margin:auto 0;transform:none;
+  width:min(350px,calc(100vw - 24px));height:fit-content;max-height:calc(100dvh - 36px);
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:20px;
+  background:var(--lls-panel);color:var(--lls-ink);color-scheme:dark;font:13px/1.4 var(--lls-font);
+  border-radius:14px;border:1px solid var(--lls-line);box-shadow:0 12px 50px #0008;
+}
+.kll-wardrobe:not([open]) {display:none}
+.kll-wardrobe::backdrop {background:transparent}
+.kll-wardrobe h2 {margin:0;padding:0;border:0;color:var(--lls-ink);font:normal 25px/1.2 var(--lls-heading)}
+.kll-wardrobe p {color:var(--lls-muted);font:12px/1.5 var(--lls-font);margin:7px 0 16px}
+.kll-wardrobe label {display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;width:auto;gap:6px;margin:9px 0;color:var(--lls-ink);font:13px/1.3 var(--lls-font);overflow-wrap:anywhere}
+.kll-wardrobe label:first-of-type {border-bottom:1px solid var(--lls-line);padding-bottom:15px;margin-bottom:15px;color:var(--lls-accent)}
+.kll-wardrobe select {box-sizing:border-box;display:block;width:100%;height:36px;min-width:0;padding:0 6px;appearance:auto;background:var(--lls-bg);color:var(--lls-ink);border:1px solid var(--lls-line);border-radius:6px;font:12px var(--lls-font);cursor:pointer;text-overflow:ellipsis}
+.kll-wardrobe select option {background:var(--lls-bg);color:var(--lls-ink)}
+.kll-wardrobe footer {display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;margin:15px 0 0;padding-top:14px;border-top:1px solid var(--lls-line)}
+.kll-wardrobe footer button {padding:7px 10px}
+.kll-wardrobe footer button:first-child {margin-right:auto;background:none;border-color:transparent;padding-inline:0;color:var(--lls-muted)}
+.kll-wardrobe footer button:last-child {color:var(--lls-bg);background:var(--lls-accent)}
+@media(min-width:1101px){
+  .lls-scene .kll-view-actions {position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:3}
+  .lls-scene .kll-view-actions .kll-plain {position:static;transform:none}
+  .lls-scene .kll-root:has(.kll-view-actions) .kll-instruction {bottom:31px}
+  .lls-empty .kll-view-actions {margin:auto auto 0}
+}
+@media(max-width:1100px){
+  .kll-backdrop.kll-location {position:absolute;height:var(--kll-scene-height,100dvh)}
+  dialog.kll-wardrobe {inset:auto 0 8px;width:min(490px,calc(100vw - 16px));max-height:54dvh;margin:0 auto;padding:14px 16px}
+  .kll-wardrobe label {margin:6px 0}
+  .kll-wardrobe label:first-of-type {margin-bottom:9px;padding-bottom:9px}
+  .kll-wardrobe h2 {font-size:21px}
+  .kll-wardrobe p {margin:4px 0 10px}
+  .kll-wardrobe footer {position:sticky;bottom:-14px;background:var(--lls-panel);padding:10px 0 12px;margin:8px 0 -12px}
 }

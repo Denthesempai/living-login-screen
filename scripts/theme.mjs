@@ -1,9 +1,10 @@
-import {t,locale} from "./i18n.mjs?v=0.5.2";
-import {resolveEntry, validateConfig, artURL} from "./presence.mjs?v=0.5.2";
-import {defaultScreen,palette,publicScreen} from "./screen.mjs?v=0.5.2";
-import {createWidgets} from "./widgets.mjs?v=0.5.2";
-import {calculateLayout,sceneLayout} from "./layout.mjs?v=0.5.2";
-import {sessionTimeLabel, nextSessionInstant} from "./schedule.mjs?v=0.5.2";
+import {t,locale} from "./i18n.mjs?v=0.6.2";
+import {resolveEntry, validateConfig, artURL} from "./presence.mjs?v=0.6.2";
+import {defaultScreen,palette,publicScreen,editorSources} from "./screen.mjs?v=0.6.2";
+import {installWardrobe} from "./wardrobe.mjs?v=0.6.2";
+import {createWidgets} from "./widgets.mjs?v=0.6.2";
+import {calculateLayout,sceneLayout} from "./layout.mjs?v=0.6.2";
+import {sessionTimeLabel, nextSessionInstant} from "./schedule.mjs?v=0.6.2";
 
 /** Adds artwork around the real form. Does not clone, replace, or submit that form. */
 export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offlineDelayMs = config.offlineDelayMs ?? 4000} = {}) {
@@ -56,39 +57,42 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
   const items = new Map();
   const hitMasks = new WeakMap();
   const stateText = {online: t("online"), offline: t("offline"), unknown: t("unknown"), unavailable: t("unavailable")};
+  const original = config;
+  function makeFigure(entry, art, button) {
+    const figure = el("span", "kll-figure");
+    figure.dataset.heightCm = art.heightCm;
+    figure.dataset.displayHeightCm = art.heightCm * (art.displayScale ?? 1) * (entry.displayScale ?? 1);
+    figure.dataset.art = art.src;
+    figure.style.zIndex = art.z ?? 0;
+    const imageURL = artURL(art.src, baseURL);
+    for (const cls of ["kll-shadow", "kll-color"]) {
+      const img = el("img", cls); img.src = imageURL; img.alt = "";
+      img.style.width = art.bounds.imageWidth / art.bounds.width * 100 + "%";
+      img.style.height = art.bounds.imageHeight / art.bounds.height * 100 + "%";
+      img.style.left = -art.bounds.x / art.bounds.width * 100 + "%";
+      img.style.top = -art.bounds.y / art.bounds.height * 100 + "%";
+      img.draggable = false; img.decoding = "async";
+      img.addEventListener("error", () => {
+        if (figure.isConnected) button.classList.add("kll-asset-error");
+      }, {once:true});
+      if (cls === "kll-color") img.addEventListener("load", () => {
+        // Small alpha-only hit map: overlapped PNG rectangles must not select the wrong player.
+        try {
+          const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = Math.round(256 * img.naturalHeight / img.naturalWidth);
+          const context = canvas.getContext('2d', {willReadFrequently:true}); context.drawImage(img, 0, 0, canvas.width, canvas.height);
+          hitMasks.set(figure, {pixels:context.getImageData(0,0,canvas.width,canvas.height).data, width:canvas.width, height:canvas.height, bounds:art.bounds});
+        } catch { /* Caption and bounding-box selection remain available if a browser blocks canvas. */ }
+      }, {once:true});
+      figure.append(img);
+    }
+    return figure;
+  }
   for (const entry of config.characters) {
     const button = el("button", "kll-character");
     button.type = "button"; button.dataset.character = entry.id; button.dataset.state = "unknown";
     button.style.setProperty("--accent", entry.accent ?? "#d8b274");
-    const figures = [];
-    for (const art of entry.art) {
-      const figure = el("span", "kll-figure");
-      figure.dataset.heightCm = art.heightCm;
-      figure.dataset.displayHeightCm = art.heightCm * (art.displayScale ?? 1) * (entry.displayScale ?? 1);
-      figure.dataset.art = art.src;
-      figure.style.zIndex = art.z ?? 0;
-      const imageURL = artURL(art.src, baseURL);
-      for (const cls of ["kll-shadow", "kll-color"]) {
-        const img = el("img", cls); img.src = imageURL; img.alt = "";
-        img.style.width = art.bounds.imageWidth / art.bounds.width * 100 + "%";
-        img.style.height = art.bounds.imageHeight / art.bounds.height * 100 + "%";
-        img.style.left = -art.bounds.x / art.bounds.width * 100 + "%";
-        img.style.top = -art.bounds.y / art.bounds.height * 100 + "%";
-        img.draggable = false; img.decoding = "async";
-        img.addEventListener("error", () => {button.classList.add("kll-asset-error");}, {signal});
-        if (cls === "kll-color") img.addEventListener("load", () => {
-          // Small alpha-only hit map: overlapped PNG rectangles must not select the wrong player.
-          try {
-            const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = Math.round(256 * img.naturalHeight / img.naturalWidth);
-            const context = canvas.getContext('2d', {willReadFrequently:true}); context.drawImage(img, 0, 0, canvas.width, canvas.height);
-            hitMasks.set(figure, {pixels:context.getImageData(0,0,canvas.width,canvas.height).data, width:canvas.width, height:canvas.height, bounds:art.bounds});
-          } catch { /* Caption and bounding-box selection remain available if a browser blocks canvas. */ }
-        }, {once:true, signal});
-        figure.append(img);
-      }
-      button.append(figure);
-      figures.push(figure);
-    }
+    const figures = entry.art.map(art=>makeFigure(entry,art,button));
+    button.append(...figures);
     const caption = el("span", "kll-caption");
     const state = el("span", "kll-state", stateText.unknown);
     const accountLabel = entry.primaryUsername + (entry.usernames.length > 1 ? " / +" + (entry.usernames.length - 1) : "");
@@ -129,8 +133,8 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
     }
   }
   function syncSelectionFromForm() {
-    const username=document.querySelector('form[name="join"] input[name="username"]');
-    if (username) setSelectedAccount(username.value);
+    const field = nativeAccountField();
+    if (field) setSelectedAccount(selectedUsername(field));
   }
   for (const event of ['input','change','focusin']) document.addEventListener(event,syncSelectionFromForm,{signal});
   window.addEventListener('focus',syncSelectionFromForm,{signal});
@@ -146,7 +150,9 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
   const plain = el("button", "kll-plain", t("plain")); plain.type = "button";
   plain.addEventListener("click", () => {destroy(); onPlain();}, {signal});
   const viewport = el("div", "kll-stage-viewport");
-  if(!scene) stage.style.minWidth = config.characters.length * 86 + "px";
+  // Keep the entire five-account party visible on a phone. Scroll only for
+  // larger rosters where a caption would no longer be a usable touch target.
+  if(!scene) stage.style.minWidth = config.characters.length * 52 + "px";
   viewport.append(stage);
   root.append(viewport, hint, plain);
   // Move the existing logo, leaving the early shell and native login form in place.
@@ -163,6 +169,13 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
   }
   (nativeContainer ?? shell).prepend(heading);
   document.body.classList.add("kll-enabled");
+  function alignGround(floor) {
+    if (!backdrop?.classList.contains("kll-location") || empty) return;
+    // The painted pavement starts at 62–72% of the image. Keep the baseline
+    // a little below that, even when the form stacks underneath the lineup.
+    const feet = stage.getBoundingClientRect().bottom - floor + (compact.matches ? window.scrollY : 0);
+    backdrop.style.setProperty("--kll-scene-height", Math.ceil(feet / .79) + "px");
+  }
   function resize() {
     if(scene) {
       const groups=sceneLayout(config,stage.clientWidth,stage.clientHeight,compact.matches);
@@ -175,9 +188,11 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
           left:f.left+"px",bottom:f.bottom+"px",width:f.width+"px",height:f.height+"px"
         }));
       }
+      alignGround(groups[0]?.figures[0].bottom ?? 0);
       return;
     }
     const layout = calculateLayout(config, stage.clientWidth, stage.clientHeight);
+    alignGround(layout.floor);
     stage.style.setProperty("--floor", layout.floor + "px");
     for (const [index, group] of layout.groups.entries()) {
       const item = items.get(group.id);
@@ -190,7 +205,7 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
       }
     }
   }
-  const observer = new ResizeObserver(resize); observer.observe(stage); resize();
+  const observer = new ResizeObserver(resize); observer.observe(stage); observer.observe(brand); resize();
 
   const {cards,setNextSession}=createWidgets(config,baseURL,signal);
   function attachNativeForm() {
@@ -204,14 +219,47 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
     return true;
   }
   if (!attachNativeForm()) shell.append(...cards);
-  if (config.background) {
-    const url = new URL(artURL(config.background, baseURL));
-    if (url.protocol === "http:" || url.protocol === "https:") {
+  function setBackdrop(src) {
+    if (!src) {
+      backdrop?.remove(); backdrop = null;
+      root.classList.remove("kll-with-background");
+      body.classList.remove("kll-hearth");
+      return;
+    }
+    const url = new URL(artURL(src, baseURL));
+    if (url.protocol !== "http:" && url.protocol !== "https:") return;
+    if (!backdrop) {
       backdrop = el('div', 'kll-backdrop'); backdrop.setAttribute('aria-hidden','true');
       backdrop.style.backgroundImage = `radial-gradient(ellipse at var(--lls-x) var(--lls-y), var(--lls-bg), transparent 49%), linear-gradient(0deg, color-mix(in srgb,var(--lls-bg) 65%,transparent), transparent 60%), var(--kll-background, url(${JSON.stringify(url.href)}))`;
       document.body.prepend(backdrop); root.classList.add('kll-with-background');
     }
+    // Override the server's early CSS only for a personal choice.
+    if (src === original.background) backdrop.style.removeProperty("--kll-background");
+    else backdrop.style.setProperty("--kll-background","url("+JSON.stringify(url.href)+")");
+    body.classList.toggle("kll-hearth",src === "assets/backgrounds/hearth.png");
+    backdrop.classList.toggle("kll-location",/^assets\/backgrounds\/(?!hearth\.|rift-ui\.)/.test(src));
   }
+  setBackdrop(config.background);
+  resize();
+  function renderAppearance({characters,background}) {
+    if (background !== config.background) setBackdrop(background);
+    for (const entry of characters) {
+      const {button,figures} = items.get(entry.id);
+      entry.art.forEach((art,index)=>{
+        if (figures[index].dataset.art === art.src) return;
+        const figure = makeFigure(entry,art,button);
+        button.classList.remove("kll-asset-error");
+        figures[index].replaceWith(figure);
+        figures[index] = figure;
+      });
+    }
+    config = {...config,characters,background};
+    resize();
+  }
+  // This optional catalog must never block the native form or presence updates.
+  if (config.site || config.sharedBackgrounds?.length || config.characters.length) editorSources(config).then(presets=>{
+    installWardrobe({config:original,presets,root,plain,baseURL,signal,render:renderAppearance});
+  }).catch(error=>{if (!signal.aborted) console.warn("Living Login Screen: wardrobe unavailable",error);});
   let destroyed = false;
   function apply(item, state) {
     item.button.dataset.state = state;
@@ -260,12 +308,28 @@ export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offli
   return {root, update, setConnection, setNextSession, setSelectedAccount, attachNativeForm, destroy};
 }
 
+// Older v14 builds use names. The native dropdown in 14.371 posts user IDs.
+export function nativeAccountField() {
+  return document.querySelector('form[name="join"] :is(select[name="userId"], input[name="username"])');
+}
+
+export function selectedUsername(field) {
+  if (field.name !== "userId" || !field.value) return field.value;
+  return field.selectedOptions[0]?.textContent.trim() ?? "";
+}
+
 export function selectNativeAccount(entry) {
-  const input = document.querySelector('#join-username, form[name="join"] input[name="username"]');
-  if (!input) return false;
-  const password = document.querySelector('#join-password, form[name="join"] input[name="password"]');
-  if (input.value !== entry.primaryUsername && password) password.value = "";
-  input.value = entry.primaryUsername;
+  const input = nativeAccountField();
+  if (!input || input.disabled) return false;
+  let value = entry.primaryUsername;
+  if (input.name === "userId") {
+    const matches = Array.from(input.options).filter(o => o.value && o.textContent.trim() === value);
+    if (matches.length !== 1 || matches[0].disabled) return false;
+    value = matches[0].value;
+  }
+  const password = input.form.querySelector('input[name="password"]');
+  if (input.value !== value && password) password.value = "";
+  input.value = value;
   input.dispatchEvent(new Event("input", {bubbles: true}));
   input.dispatchEvent(new Event("change", {bubbles: true}));
   password?.focus();

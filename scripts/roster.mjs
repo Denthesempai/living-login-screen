@@ -1,8 +1,9 @@
-import {t,weekdayNames} from "./i18n.mjs?v=0.5.2";
-import {artURL, publicRoster, validateCharacters} from "./presence.mjs?v=0.5.2";
-import {widgetPresets,widgetLimit,ID,themes,palette,defaultScreen,publicScreen} from "./screen.mjs?v=0.5.2";
-import {sceneLayout} from "./layout.mjs?v=0.5.2";
-import {prepareDraft, changeCostume, addCostume, removeCostume, applySet, validateAppearance} from "./appearance.mjs?v=0.5.2";
+import {t,weekdayNames} from "./i18n.mjs?v=0.6.2";
+import {putBackground,removeBackground} from "./backgrounds.mjs?v=0.6.2";
+import {artURL, publicRoster, validateCharacters} from "./presence.mjs?v=0.6.2";
+import {widgetPresets,widgetLimit,ID,themes,palette,defaultScreen,publicScreen} from "./screen.mjs?v=0.6.2";
+import {sceneLayout} from "./layout.mjs?v=0.6.2";
+import {prepareDraft, addPresets, changeCostume, addCostume, removeCostume, applySet, validateAppearance} from "./appearance.mjs?v=0.6.2";
 
 export {ID};
 const base = new URL("../",import.meta.url);
@@ -160,33 +161,74 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
   const dirty=()=>message(t("unsaved"));
   const redraw=()=>{dirty(); draw();};
   const active=()=>draft.characters.includes(selected);
+  const builtins=()=>presets.backgrounds.filter(b=>!b.alias || !draft.customBackgrounds.includes(b.alias));
+  async function pickBackground(replace) {
+    const current=draft, before=draft.background;
+    try {
+      const path=await choose(filePath(replace || before));
+      if (!path) return;
+      const {src}=await openImage(path);
+      if (current!==draft || before!==draft.background) return;
+      putBackground(draft,presets,src,replace);
+      if (!replace && draft.customBackgrounds.includes(src)) tab="backgrounds";
+      redraw();
+    } catch (e) {message(e.message,true);}
+  }
   function drawBackground() {
     const url=draft.background?artURL(draft.background,base):"";
     stage.style.backgroundImage=url?"linear-gradient(90deg,#0d18228a,#20314328),url("+JSON.stringify(url)+")":"none";
     const list=node("select");
-    const custom=draft.customBackgrounds.includes(draft.background);
-    for (const {src,label} of presets.backgrounds) list.add(new Option(src==="assets/backgrounds/rift-ui.png"?t("rift"):src==="assets/backgrounds/hearth.png"?t("hearth"):label,src,false,draft.background===src));
-    for (const src of draft.customBackgrounds) {
-      const option=new Option(decodeURIComponent(src.split("/").pop()),src,false,draft.background===src);
+    const options=builtins().map(b=>({...b,label:b.src==="assets/backgrounds/rift-ui.png"?t("rift"):b.src==="assets/backgrounds/hearth.png"?t("hearth"):b.label}));
+    for (const {src,label} of [...options,...draft.backgroundDetails]) {
+      const option=new Option(label,src,false,draft.background===src);
       option.title=filePath(src);list.add(option);
     }
     list.title=filePath(draft.background);
-    list.onchange=()=>{draft.background=list.value;dirty();drawBackground();navigation();paint();};
-    background.replaceChildren(field(t("background"),list),button(t("customBg"),async()=>{
-      const current=draft;
-      try {
-        const path=await choose(filePath(draft.background));
-        if (!path) return;
-        const {src}=await openImage(path);
-        if (current!==draft) return;
-        if (!presets.backgrounds.some(b=>b.src===src) && !draft.customBackgrounds.includes(src)) draft.customBackgrounds.push(src);
-        draft.background=src;dirty();drawBackground();navigation();paint();
-      } catch (e) {message(e.message,true);}
+    list.onchange=()=>{draft.background=list.value;redraw();};
+    background.replaceChildren(field(t("background"),list),button(t("customBg"),()=>pickBackground()));
+    if (draft.customBackgrounds.includes(draft.background)) background.append(button(t("removeBg"),()=>{
+      removeBackground(draft,presets);
+      redraw();
     }));
-    if (custom) background.append(button(t("removeBg"),()=>{
-      draft.customBackgrounds=draft.customBackgrounds.filter(src=>src!==draft.background);
-      draft.background=presets.backgrounds[0].src;dirty();drawBackground();navigation();paint();
-    }));
+  }
+  function backgrounds() {
+    const item=draft.backgroundDetails.find(b=>b.src===draft.background);
+    if (item) {
+      const card=node("section","kr-art kr-bg-edit");
+      const name=node("input");
+      name.value=item.label;name.maxLength=80;name.required=true;
+      name.oninput=()=>{
+        item.label=name.value.trim();
+        const label=item.label || t("untitled");
+        background.querySelector("select").selectedOptions[0].textContent=label;
+        controls.querySelector(".kr-bg-tile[aria-pressed=true] span").textContent=label;
+        dirty();
+      };
+      const checkbox=node("input");checkbox.type="checkbox";checkbox.checked=item.shared;
+      checkbox.onchange=()=>{item.shared=checkbox.checked;dirty();};
+      const share=node("label","kr-bg-share");
+      share.append(checkbox,node("span","",t("shareBackground")));
+      const replace=button(t("replaceArt"),()=>pickBackground(item.src));
+      card.append(field(t("name"),name),share,node("small","kr-help",t("backgroundPrivacy")),replace);
+      controls.append(card);
+    }
+    for (const [heading,entries] of [[t("myBackgrounds"),draft.backgroundDetails],[t("builtIn"),builtins()]]) {
+      if (!entries.length) continue;
+      const grid=node("div","kr-bg-grid");
+      for (const {src,label} of entries) {
+        const card=button("",()=>{draft.background=src;redraw();},"kr-bg-tile");
+        card.setAttribute("aria-pressed",String(draft.background===src));
+        card.title=filePath(src);
+        const box=node("div","kr-bg-image");
+        if(src) {
+          const image=node("img");image.alt="";image.loading="lazy";image.src=artURL(src,base);
+          box.append(image);
+        }
+        card.append(box,node("span","",label));
+        grid.append(card);
+      }
+      controls.append(node("h3","",heading),grid);
+    }
   }
   function costumeControls(c) {
     const row=node("div","kr-costume"), list=node("select");
@@ -250,6 +292,7 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
         selected={id:"hero-"+Date.now(),label:decodeURIComponent(path.split("/").pop()).replace(/\.[^.]+$/,"").slice(0,128),
           accent:palette(draft.screen).accent,usernames:name?[name]:[],primaryUsername:name??"",art:[{...art,heightCm:170}],
           costumeId:"base",costumes:[{id:"base",label:t("base")}]};
+        addPresets(selected,presets);
         draft.characters.push(selected);tab='characters';
       } else selected.art.push({...art,heightCm:170,z:selected.art.length});
       redraw();
@@ -429,13 +472,14 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
 
   function draw() {
     tabs.replaceChildren();
-    for(const name of ["appearance","characters","sessionTab"]) {
+    for(const name of ["appearance","characters","sessionTab","backgrounds"]) {
       const tabButton=button(t(name),()=>{tab=name;draw();controls.scrollTop=0;});
       tabButton.setAttribute("aria-pressed",String(name===tab));tabs.append(tabButton);
     }
     root.dataset.tab=tab;
     navigation(); drawBackground(); controls.replaceChildren(); submit.disabled=false; paint();
     if(tab==="appearance") return design(draft.screen);
+    if(tab==="backgrounds") return backgrounds();
     if(tab==="sessionTab") return widgets(draft.screen);
     if (!selected) {controls.append(button(t("newHero"),()=>pick(null,true)));return;}
     const c=selected, list=active()?draft.characters:draft.reserve, index=list.indexOf(c);

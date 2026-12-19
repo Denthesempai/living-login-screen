@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {t,setLanguage,locale,weekdayNames} from "../scripts/i18n.mjs?v=0.5.2";
+import {t,setLanguage,locale,weekdayNames} from "../scripts/i18n.mjs?v=0.6.2";
 import {sessionTimeLabel} from "../scripts/schedule.mjs";
 const read=async name=>JSON.parse(await readFile(new URL("../"+name,import.meta.url),"utf8"));
 test("all declared catalogs have identical keys and formatting arguments",async()=>{

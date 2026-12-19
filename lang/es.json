@@ -1,5 +1,18 @@
 {
   "LLS": {
+    "backgrounds": "Fondos",
+    "myBackgrounds": "Mis fondos",
+    "builtIn": "Fondos incluidos",
+    "shareBackground": "Mostrar en el menú de jugadores",
+    "backgroundPrivacy": "Los fondos compartidos son visibles antes de iniciar sesión. El fondo actual es visible para todos.",
+    "badBackground": "Escribe un nombre y revisa las imágenes.",
+    "duplicateBackground": "Ese fondo ya está en la lista.",
+    "wardrobe": "Atuendos y fondo",
+    "personalView": "Solo tú verás los cambios en este navegador.",
+    "gmChoice": "Según el DJ",
+    "resetView": "Restablecer",
+    "cancelView": "Cancelar",
+    "temporaryView": "El navegador bloqueó el guardado. La selección durará hasta recargar.",
     "appearance": "Aspecto",
     "characters": "Personajes",
     "sessionTab": "Sesión y widgets",

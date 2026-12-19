@@ -1,4 +1,4 @@
-import {t} from "./i18n.mjs?v=0.5.2";
+import {t} from "./i18n.mjs?v=0.6.2";
 /** One pixel-per-centimetre scale, using visible alpha bounds instead of PNG padding. */
 export function calculateLayout(config, width, height) {
   if (!config.characters.length) return {groups: [], scale: 1, floor: 94};

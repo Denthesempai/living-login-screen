@@ -1,5 +1,18 @@
 {
   "LLS": {
+    "backgrounds": "Backgrounds",
+    "myBackgrounds": "My backgrounds",
+    "builtIn": "Built-in backgrounds",
+    "shareBackground": "Show in the player menu",
+    "backgroundPrivacy": "Players can see shared images before signing in. The current GM background is always visible.",
+    "badBackground": "Give the background a name and check the image list.",
+    "duplicateBackground": "That background is already listed.",
+    "wardrobe": "Outfits & background",
+    "personalView": "Your choices apply only in this browser.",
+    "gmChoice": "GM default",
+    "resetView": "Reset",
+    "cancelView": "Cancel",
+    "temporaryView": "Storage is unavailable. Choices last until the page reloads.",
     "appearance": "Appearance",
     "characters": "Characters",
     "sessionTab": "Session & widgets",

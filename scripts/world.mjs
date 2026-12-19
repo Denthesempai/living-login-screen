@@ -1,7 +1,7 @@
-import {t} from "./i18n.mjs?v=0.5.2";
-import {ID,createEditor,verifyDraft} from "./roster.mjs?v=0.5.2";
+import {t} from "./i18n.mjs?v=0.6.2";
+import {ID,createEditor,verifyDraft} from "./roster.mjs?v=0.6.2";
 
-import {worldDefaults,editorSources,setupKey} from "./screen.mjs?v=0.5.2";
+import {worldDefaults,editorSources,setupKey} from "./screen.mjs?v=0.6.2";
 
 function pending() {
   try {return JSON.parse(sessionStorage.getItem(setupKey(game.world.id)));}

@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {artURL,publicRoster} from '../scripts/presence.mjs';
 import {ID,publicScreen,defaultScreen,worldDefaults} from '../scripts/screen.mjs';
+import {publicBackgrounds} from '../scripts/backgrounds.mjs';
 const root=new URL('../',import.meta.url);
 const readJSON=(name,fallback)=>{try{return JSON.parse(readFileSync(new URL(name,root),'utf8'));}catch{return fallback;}};
 
@@ -22,7 +23,8 @@ export async function readAppearance(worldId, plain, settings = globalThis.db?.S
     if(background) artURL(background,root);
     const roster=JSON.stringify(configured?publicRoster(saved):config.characters);
     const setup=enabled===true && !configured;
-    return {roster,background,view:{worldId,screen,background,setup,legacy:!!config.site,language:globalThis.config?.options?.language??"en"}};
+    const backgrounds=configured?publicBackgrounds(saved):[];
+    return {roster,background,view:{worldId,screen,background,backgrounds,setup,legacy:!!config.site,language:globalThis.config?.options?.language??"en"}};
   } catch {return {};}
 }
 

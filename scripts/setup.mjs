@@ -1,10 +1,10 @@
-import {t} from "./i18n.mjs?v=0.5.2";
-import {editorSources,setupKey} from "./screen.mjs?v=0.5.2";
-import {createEditor,verifyDraft} from "./roster.mjs?v=0.5.2";
+import {t} from "./i18n.mjs?v=0.6.2";
+import {editorSources,setupKey} from "./screen.mjs?v=0.6.2";
+import {createEditor,verifyDraft} from "./roster.mjs?v=0.6.2";
 
 export function offerSetup(config,users,signal,preview) {
   const css=document.createElement("link");
-  css.rel="stylesheet";css.href=new URL("../styles/roster.css?v=0.5.2",import.meta.url);
+  css.rel="stylesheet";css.href=new URL("../styles/roster.css?v=0.6.2",import.meta.url);
   document.head.append(css);
   const welcome=document.createElement("section");
   welcome.className="lls-start";

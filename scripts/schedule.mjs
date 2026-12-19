@@ -1,4 +1,4 @@
-import {t,locale} from "./i18n.mjs?v=0.5.2";
+import {t,locale} from "./i18n.mjs?v=0.6.2";
 const DAY = 86400000;
 export function nextSessionInstant(now = new Date(), schedule = {}) {
   const {weekday = 0, hour = 17, minute = 30, utcOffsetMinutes = 300} = schedule;

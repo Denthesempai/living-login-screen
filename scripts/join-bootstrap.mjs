@@ -1,8 +1,8 @@
-import {setLanguage,locale} from "./i18n.mjs?v=0.5.2";
+import {setLanguage,locale} from "./i18n.mjs?v=0.6.2";
 /* Starts the artwork independently of Foundry; attaches the original form when ready. */
-import {mountTheme, selectNativeAccount} from "./theme.mjs?v=0.5.2";
-import {worldDefaults,publicScreen} from "./screen.mjs?v=0.5.2";
-import {validateCharacters} from "./presence.mjs?v=0.5.2";
+import {mountTheme, nativeAccountField, selectNativeAccount} from "./theme.mjs?v=0.6.2";
+import {worldDefaults,publicScreen} from "./screen.mjs?v=0.6.2";
+import {validateCharacters} from "./presence.mjs?v=0.6.2";
 const baseURL = new URL("../", import.meta.url);
 let cleanup = () => {};
 
@@ -14,7 +14,7 @@ function waitForJoin(signal) {
     function abort() {finish(null);}
     function check() {
       if (signal.aborted || (globalThis.game?.view && game.view !== 'join')) return finish(null);
-      if (globalThis.game?.view === 'join' && game.socket && document.querySelector('form[name="join"] input[name="username"]')) finish(game);
+      if (globalThis.game?.view === 'join' && game.socket && nativeAccountField()) finish(game);
     }
     observer.observe(document, {childList:true,subtree:true});
     signal.addEventListener('abort', abort, {once:true});
@@ -53,6 +53,7 @@ async function start() {
   if(view) {
     config.screen=publicScreen(view.screen,config);
     config.background=view.background;
+    config.sharedBackgrounds=view.backgrounds??[];
   }
   const roster = document.getElementById("kll-roster")?.content?.textContent;
   if (roster) {
@@ -66,8 +67,13 @@ async function start() {
   if (!css.sheet) await new Promise((resolve,reject) => {css.addEventListener('load',resolve,{once:true});css.addEventListener('error',reject,{once:true});});
   const mount = () => {
     theme = mountTheme(config,{baseURL,onSelect:entry=>{
-      theme?.setSelectedAccount?.(entry.primaryUsername);
-      if (!selectNativeAccount(entry)) pendingSelection=entry;
+      if (!nativeAccountField()) {
+        theme?.setSelectedAccount(entry.primaryUsername);
+        pendingSelection=entry;
+      } else {
+        pendingSelection=undefined;
+        selectNativeAccount(entry);
+      }
     },onPlain:()=>{stop();const url=new URL(location.href);url.searchParams.set('kll','off');history.replaceState(null,'',url);}});
 
   };
@@ -86,7 +92,7 @@ async function start() {
   const initial = foundryGame.data;
   if (Array.isArray(initial?.activeUsers)) theme.update(initial);
   if(view?.setup) {
-    const {offerSetup}=await import("./setup.mjs?v=0.5.2");
+    const {offerSetup}=await import("./setup.mjs?v=0.6.2");
     if(stopped) return;
     offerSetup(config,initial?.users??[],signal,draft=>{
       theme.destroy();

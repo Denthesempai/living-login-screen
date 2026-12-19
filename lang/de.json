@@ -1,5 +1,18 @@
 {
   "LLS": {
+    "backgrounds": "Hintergründe",
+    "myBackgrounds": "Meine Hintergründe",
+    "builtIn": "Standardhintergründe",
+    "shareBackground": "Im Spielermenü anzeigen",
+    "backgroundPrivacy": "Freigegebene Bilder sind vor der Anmeldung sichtbar. Der aktive Hintergrund ist für alle sichtbar.",
+    "badBackground": "Gib einen Namen an und überprüfe die Bilderliste.",
+    "duplicateBackground": "Dieser Hintergrund ist bereits vorhanden.",
+    "wardrobe": "Kostüme und Hintergrund",
+    "personalView": "Deine Auswahl gilt nur in diesem Browser.",
+    "gmChoice": "Wie bei der SL",
+    "resetView": "Zurücksetzen",
+    "cancelView": "Abbrechen",
+    "temporaryView": "Speichern blockiert. Die Auswahl gilt bis zum Neuladen.",
     "appearance": "Darstellung",
     "characters": "Charaktere",
     "sessionTab": "Sitzung und Widgets",

@@ -1,6 +1,6 @@
 # Living Login Screen
 
-[Русская инструкция](README.ru.md) · [Download v0.5.3](https://github.com/Denthesempai/living-login-screen/releases/tag/v0.5.3) · [Manifest URL](https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json)
+[Русская инструкция](README.ru.md) · [Download v0.6.2](https://github.com/Denthesempai/living-login-screen/releases/tag/v0.6.2) · [Manifest URL](https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json)
 
 Turn the Foundry VTT login page into a party portrait. Characters start as silhouettes and light up as their players join. Click a figure to select its account, then sign in through Foundry's own form. The module works with world accounts, so you can use it with any game system.
 
@@ -31,7 +31,7 @@ On the Setup screen, open **Add-on Modules → Install Module**. Paste this addr
 https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json
 ```
 
-Prefer a manual install? Extract [living-login-screen.zip](https://github.com/Denthesempai/living-login-screen/releases/download/v0.5.3/living-login-screen.zip) into `Data/modules/kailers-living-login/`. Keep the original folder name for compatibility with existing worlds.
+Prefer a manual install? Extract [living-login-screen.zip](https://github.com/Denthesempai/living-login-screen/releases/download/v0.6.2/living-login-screen.zip) into `Data/modules/kailers-living-login/`. Keep the original folder name for compatibility with existing worlds.
 
 ### 2. Connect the login page on the server
 
@@ -90,6 +90,16 @@ Already inside the world? Open **Game Settings → Configure Settings → Living
 
 The login page is public. Only use images, account names and links you're happy to show before sign-in.
 
+## Player backgrounds and outfits
+
+Open the GM editor, go to **Backgrounds** and select **+ Custom background**. Choose a local image, give it a name and use **Show in the player menu** to control who can choose it. Replacing the file preserves the choice. Removing it from the list leaves the original file in Foundry. Existing backgrounds start private. New backgrounds start shared. The current background and anything shared here are visible before sign-in.
+
+Players can use **Outfits & background** on the join page to preview shared alternatives. Save remembers choices for this world in this browser. Reset and save to return to the GM layout. Alternate outfits in the GM editor stay private by default. See [the optional public outfit catalog](docs/wardrobes.md) to offer outfits to players.
+
+### Login compatibility
+
+Version 0.6.2 supports the v14 text field and the account dropdown in 14.371. Clicking a character selects the corresponding native option by ID. Unavailable accounts cannot replace an existing selection. Login and password checks remain with Foundry. Both forms have been checked using the 14.368 and 14.371 templates in Chrome with simulated join data. After a core update, run the adapter check again and reinstall if needed.
+
 ## If something looks wrong
 
 | What you see | What to try |
@@ -112,4 +122,4 @@ node tools/install-adapter.mjs --mode remove --foundry-root "C:/Program Files/Fo
 
 ## Development
 
-From a clean checkout, run `node --test tests/adapter.test.mjs tests/languages.test.mjs` to check the adapter against a temporary fixture and validate the translation catalogs. Run `python tools/build-release.py` with Python 3.10+ to create the installable ZIP and matching manifest in `dist/`.
+From a clean checkout, run `node --test tests/*.test.mjs` to check the adapter against a temporary fixture and validate the translation catalogs. Run `python tools/build-release.py` with Python 3.10+ to create the installable ZIP and matching manifest in `dist/`.

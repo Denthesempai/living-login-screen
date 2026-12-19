@@ -13,7 +13,10 @@ if meta["download"] != f"{meta['url']}/releases/download/v{meta['version']}/{nam
     raise ValueError("Check version and release URL in module.json")
 if json.loads((root / "config/kailers.json").read_bytes()) != {}:
     raise ValueError("Use a clean checkout without world configuration")
+if json.loads((root / "config/wardrobes.json").read_bytes()) != {}:
+    raise ValueError("Do not distribute any world wardrobes")
 files = [
+    "config/wardrobes.json", "scripts/backgrounds.mjs", "scripts/wardrobe.mjs",
     "module.json", "README.md", "README.ru.md", "docs/themes.png", "docs/setup.png",
     "config/kailers.json", "tools/install-adapter.mjs", "tools/install-join-adapter.ps1",
     "server/early-view.mjs", "server/site-feed.mjs", "styles/join.css", "styles/roster.css",
