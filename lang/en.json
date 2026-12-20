@@ -1,5 +1,9 @@
 {
   "LLS": {
+    "sharedHeight": "Use this height across outfits",
+    "chooseIcon": "Choose SVG icon",
+    "replaceIcon": "Replace SVG icon",
+    "invalidIcon": "Choose an SVG file in Foundry Data.",
     "backgrounds": "Backgrounds",
     "myBackgrounds": "My backgrounds",
     "builtIn": "Built-in backgrounds",

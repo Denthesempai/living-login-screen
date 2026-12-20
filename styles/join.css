@@ -1,3 +1,4 @@
+@import url("./emblems.css");
 /* Scoped to our successfully mounted join view. Removing this class restores core. */
 body.kll-enabled {
   margin: 0; min-height: 100dvh; color: #eee9df;

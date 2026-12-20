@@ -1,7 +1,7 @@
-import {t} from "./i18n.mjs?v=0.6.2";
-import {validateCharacters} from "./presence.mjs?v=0.6.2";
-import {prepareBackgrounds,checkBackgrounds} from "./backgrounds.mjs?v=0.6.2";
-import {findCollection, wardrobeFields, dress} from "./wardrobe.mjs?v=0.6.2";
+import {t} from "./i18n.mjs?v=0.6.7";
+import {validateCharacters} from "./presence.mjs?v=0.6.7";
+import {prepareBackgrounds,checkBackgrounds} from "./backgrounds.mjs?v=0.6.7";
+import {findCollection, wardrobeFields, dress, fitOutfit} from "./wardrobe.mjs?v=0.6.7";
 
 const entries = roster => [...roster.characters, ...roster.reserve];
 
@@ -20,9 +20,11 @@ export function addPresets(entry, presets) {
   if (model.art.length === 1) {
     const key = findCollection(model,0,presets.wardrobe);
     if (!key) return;
-    for (const {id,label,src,bounds} of presets.wardrobe[key].variants) {
+    const {variants,sharedHeight}=presets.wardrobe[key];
+    for (const variant of variants) {
+      const {id,label,src}=variant;
       if (id === "base" || src === model.art[0].src) continue;
-      add({id,label,art:[{...model.art[0],src,bounds}],displayScale:model.displayScale});
+      add({id,label,art:[fitOutfit(model.art[0],variant,sharedHeight)],displayScale:model.displayScale});
     }
   } else if (model.art.length === 2) {
     const config = {characters:[model]};
@@ -73,18 +75,6 @@ export function removeCostume(entry) {
   if (!id.startsWith("custom-")) return;
   changeCostume(entry,"base");
   entry.costumes = entry.costumes.filter(c=>c.id !== id);
-}
-
-// A set applies to the current lineup only. Keep other characters and reserves intact.
-export function applySet(draft, presets, id) {
-  const set = presets.sets.find(s=>s.id === id);
-  if (!set) return;
-  for (const entry of draft.characters) {
-    const target = entry.costumes.find(c=>c.id === set.costumeId) ??
-      (set.costumeId==="new-year" && entry.costumes.find(c=>c.label.trim().toLowerCase()==="новый год"));
-    if (target) changeCostume(entry,target.id);
-  }
-  draft.background = set.background;
 }
 
 export function validateAppearance(draft) {

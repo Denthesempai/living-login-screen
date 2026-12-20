@@ -1,6 +1,6 @@
-import {t} from "./i18n.mjs?v=0.6.2";
+import {t} from "./i18n.mjs?v=0.6.7";
 /** One pixel-per-centimetre scale, using visible alpha bounds instead of PNG padding. */
-export function calculateLayout(config, width, height) {
+export function calculateLayout(config, width, height, maxScale=Infinity) {
   if (!config.characters.length) return {groups: [], scale: 1, floor: 94};
   const gap = config.layout?.gapCm ?? 10, pairGap = config.layout?.pairGapCm ?? 4;
   const groups = config.characters.map(entry => {
@@ -17,12 +17,11 @@ export function calculateLayout(config, width, height) {
   });
   // Count selectable groups, never alternate accounts or connected sockets.
   const count = groups.length;
-  const density = Math.min(1, Math.max(0, (count - 3) / 4));
-  const spacing = gap * density + Math.max(0, 4 - count) * 10;
+  const spacing = gap + Math.max(0, 7 - count) * 0.5;
   const maxHeight = Math.max(...groups.flatMap(g => g.art.map(a => a.displayHeightCm)));
   const availableHeight = Math.max(1, height - 108);
-  const heightLimit = availableHeight * (1 - 0.022 * Math.min(count - 1, 6)) / maxHeight;
-  const availableWidth = Math.max(1, width - 18) * (0.92 + 0.01 * Math.min(count, 7));
+  const heightLimit = availableHeight * (1 - 0.012 * Math.min(count - 1, 6)) / maxHeight;
+  const availableWidth = Math.max(1, width - 18);
   const minSlot = Math.min(86, availableWidth * 0.88 / count);
   // Reserve space for captions, including very narrow or manually scaled art.
   // Limit any overlap to both the configured density and the free space in each slot.
@@ -36,9 +35,9 @@ export function calculateLayout(config, width, height) {
     return {slots, gaps, rowWidth};
   }
   // With minimum slot widths the width function is piecewise linear.
-  let scale = heightLimit;
+  let scale = Math.min(heightLimit,maxScale);
   if (measure(scale).rowWidth > availableWidth) {
-    let high = heightLimit;
+    let high = scale;
     scale = 0;
     for (let i = 0; i < 32; i++) {
       const mid = (scale + high) / 2;
@@ -74,13 +73,22 @@ export function sceneLayout(config,width,height,compact=false) {
     [[0,left-12,list.slice(0,cut)],[width-right+12,right-12,list.slice(cut)]] :
     [[right>left?width-right+12:0,Math.max(left,right)-12,list]];
   const groups=[];
-  for(const [offset,w,characters] of regions) {
-    const row=calculateLayout({...config,characters},Math.max(w,1),Math.max(120,height-(compact?0:80)));
+  // A central form splits the available width, but the figures still share one ruler and floor.
+  const layout=([,w,characters],limit)=>calculateLayout({...config,characters},Math.max(w,1),
+    Math.max(120,height-(compact?0:80)),limit);
+  const rows=regions.map(region=>layout(region));
+  const limit=Math.min(...rows.map(row=>row.scale));
+  for (const [i,region] of regions.entries()) {
+    if (rows[i].scale>limit) rows[i]=layout(region,limit);
+  }
+  const floor=Math.min(...rows.map(row=>row.floor));
+  for(const [j,[offset,,characters]] of regions.entries()) {
+    const row=rows[j];
     for(const [i,g] of row.groups.entries()) {
       const entry=characters[i];
       const figures=g.figures.map((f,k)=>{
         const art=entry.art[k], pos=art.placement;
-        if(!pos) return {...f,left:offset+g.left+f.left,bottom:row.floor+(compact?0:58)};
+        if(!pos) return {...f,left:offset+g.left+f.left,bottom:floor+(compact?0:58)};
         const ratio=art.bounds.width/art.bounds.height*(art.widthScale??1);
         const h=Math.min(height, width/ratio, height*.68*art.heightCm/170*(art.displayScale??1)*(entry.displayScale??1));
         return {width:h*ratio,height:h,left:(width-h*ratio)*pos.x/100,bottom:(height-h)*(1-pos.y/100)};

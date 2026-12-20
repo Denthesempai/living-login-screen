@@ -1,12 +1,20 @@
 # Living Login Screen
 
-[Русская инструкция](README.ru.md) · [Download v0.6.2](https://github.com/Denthesempai/living-login-screen/releases/tag/v0.6.2) · [Manifest URL](https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json)
+[Русская инструкция](README.ru.md) · [Download v0.6.7](https://github.com/Denthesempai/living-login-screen/releases/tag/v0.6.7) · [Manifest URL](https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json)
 
 Turn the Foundry VTT login page into a party portrait. Characters start as silhouettes and light up as their players join. Click a figure to select its account, then sign in through Foundry's own form. The module works with world accounts, so you can use it with any game system.
 
 **Foundry VTT 14+** · [Install the module and server adapter](#install) · [Design your first login screen](#your-first-login-screen)
 
-![Preview of all nine login themes](docs/themes.png)
+![Rowan is online, Mira is selected and Sol is still a silhouette](docs/join.jpg)
+
+**Pick an account.** Rowan is already in the game. Clicking Mira selected **Alex** in the login form and moved focus to the password field. Sol is still a silhouette.
+
+**Try a different look.** Open **Outfits & background** to see the whole party in color. Here Mira has changed into dress blues and the party has moved from the pier to the chart room. Saving this view affects only your browser.
+
+![Player preview of a new uniform and the chart room](docs/wardrobe.jpg)
+
+*Screenshots show the module running with fictional accounts and simulated connections. The illustrations are for this guide only. Both configuration files ship empty.*
 
 ## Make it yours
 
@@ -16,6 +24,13 @@ Turn the Foundry VTT login page into a party portrait. Characters start as silho
 - **Show the next session.** Schedule a single date or a weekly game. Players see their local time. The organizer's UTC offset is fixed, so adjust it when daylight saving changes.
 - **Add resources.** Create up to 15 cards and links for recaps, rulebooks or wikis. Reorder, hide or remove them individually. Widget text is plain text.
 - **Use your Foundry language.** English, Russian, German and Spanish are included, with English as the fallback. Each world keeps its own configuration.
+
+<details>
+<summary>Compare the nine themes</summary>
+
+![Preview of all nine login themes](docs/themes.png)
+
+</details>
 
 ## Install
 
@@ -31,7 +46,7 @@ On the Setup screen, open **Add-on Modules → Install Module**. Paste this addr
 https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json
 ```
 
-Prefer a manual install? Extract [living-login-screen.zip](https://github.com/Denthesempai/living-login-screen/releases/download/v0.6.2/living-login-screen.zip) into `Data/modules/kailers-living-login/`. Keep the original folder name for compatibility with existing worlds.
+Prefer a manual install? Extract [living-login-screen.zip](https://github.com/Denthesempai/living-login-screen/releases/download/v0.6.7/living-login-screen.zip) into `Data/modules/kailers-living-login/`. Keep the original folder name for compatibility with existing worlds.
 
 ### 2. Connect the login page on the server
 
@@ -84,6 +99,10 @@ Already inside the world? Open **Game Settings → Configure Settings → Living
 - Use **+ Variant** for a different look you can switch to.
 - Use **Move to reserve** to keep a character for later.
 
+Enable **Use this height across outfits** to keep Mira at 174 cm. Adjust scale and width separately for each drawing. Here her hat adds a little height, so the uniform uses 104% scale. Automatic placement keeps the same proportions on both sides of a centered form.
+
+![Character editor with account, outfit, height and width controls](docs/characters.jpg)
+
 **Game night.** Under **Session & widgets → Next game**, choose **Specific date** or **Weekly**. Set the date or weekday, your time and your UTC offset. Players see their local time. If your clocks change seasonally, adjust the offset for weekly games.
 
 **Your wiki.** Choose **Link** next to **+ Widget**, click **+ Widget**, enter *Campaign wiki* under **Title** and paste the full HTTPS address into **Link**. Choose **Card** if you also want a banner and a short recap. Click **Save**, then refresh the login page.
@@ -94,11 +113,17 @@ The login page is public. Only use images, account names and links you're happy 
 
 Open the GM editor, go to **Backgrounds** and select **+ Custom background**. Choose a local image, give it a name and use **Show in the player menu** to control who can choose it. Replacing the file preserves the choice. Removing it from the list leaves the original file in Foundry. Existing backgrounds start private. New backgrounds start shared. The current background and anything shared here are visible before sign-in.
 
+Click **Choose SVG icon** to label a background with a local SVG from Foundry Data. Share the background to show the icon in the player menu.
+
+![Background gallery, SVG picker and sharing control](docs/backgrounds.jpg)
+
 Players can use **Outfits & background** on the join page to preview shared alternatives. Save remembers choices for this world in this browser. Reset and save to return to the GM layout. Alternate outfits in the GM editor stay private by default. See [the optional public outfit catalog](docs/wardrobes.md) to offer outfits to players.
+
+**Before updating**, back up your custom `config/wardrobes.json` outside the module folder. Restore it after installation. Keep your artwork in a separate folder under Data.
 
 ### Login compatibility
 
-Version 0.6.2 supports the v14 text field and the account dropdown in 14.371. Clicking a character selects the corresponding native option by ID. Unavailable accounts cannot replace an existing selection. Login and password checks remain with Foundry. Both forms have been checked using the 14.368 and 14.371 templates in Chrome with simulated join data. After a core update, run the adapter check again and reinstall if needed.
+The module supports the v14 text field and the account dropdown in 14.371. Clicking a character selects the corresponding native option by ID. Unavailable accounts cannot replace an existing selection. Login and password checks remain with Foundry. After a core update, run the adapter check again and reinstall if needed.
 
 ## If something looks wrong
 

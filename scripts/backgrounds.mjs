@@ -1,5 +1,6 @@
-import {artURL} from "./presence.mjs?v=0.6.2";
-import {t} from "./i18n.mjs?v=0.6.2";
+import {emblemURL} from "./emblems.mjs?v=0.6.7";
+import {artURL} from "./presence.mjs?v=0.6.7";
+import {t} from "./i18n.mjs?v=0.6.7";
 
 const baseURL = new URL("../",import.meta.url);
 export function backgroundName(src) {
@@ -40,7 +41,7 @@ export function publicBackgrounds(draft) {
     try {
       checkBackgrounds({customBackgrounds:draft.customBackgrounds,backgroundDetails:[entry]});
       if(!result.some(b=>b.id===entry.id || b.src===entry.src))
-        result.push({id:entry.id,label:entry.label.trim(),src:entry.src});
+        result.push({id:entry.id,label:entry.label.trim(),src:entry.src,...(emblemURL(entry.emblem)?{emblem:entry.emblem}:{})});
     } catch { /* An obsolete file or invalid entry must not break login. */ }
   }
   return result;

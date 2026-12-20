@@ -1,3 +1,4 @@
+@import url("./emblems.css");
 #kll-roster-editor .window-content {padding:0; overflow:hidden}
 .kr-root {display:flex;flex-direction:column;flex:1;min-height:0;height:100%;font:14px/1.35 "Segoe UI",sans-serif;color:#f0e9dd;background:#17232f;container-type:inline-size;color-scheme:dark;--kr-gold:#e7c68e}
 .kr-root * {box-sizing:border-box}
@@ -15,10 +16,6 @@
 .kr-choice img {width:26px;height:46px;object-fit:contain;flex:none;border:0}
 .kr-choice small {display:block;margin-top:3px;color:#aabed0;font-size:12px;text-overflow:ellipsis;overflow:hidden}
 .kr-root .kr-add {width:100%;margin-top:12px;color:var(--kr-gold)}
-.kr-sets {margin-top:20px;padding-top:8px;border-top:1px solid #ffffff20}
-.kr-root button.kr-set {display:flex;align-items:center;gap:9px;width:100%;height:auto;margin:5px 0;padding:5px;text-align:left;background:transparent;border-color:transparent}
-.kr-root .kr-set[aria-pressed=true] {border-color:#c3a16f;color:var(--kr-gold);background:#d7ad691a}
-.kr-set span {display:block;width:52px;height:32px;border-radius:3px;background:center / cover}
 .kr-detail {display:grid;grid-template-rows:auto minmax(135px,32%) minmax(0,1fr);min-height:0;min-width:0}
 .kr-background,.kr-costume {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kr-background {padding:10px 16px;background:#111b26;border-bottom:1px solid #ffffff20}
@@ -71,6 +68,7 @@
 .kr-frame:active,.kr-mini:active {cursor:grabbing}
 .kr-frame:hover {outline:1px dashed var(--kr-gold);opacity:1!important}
 .kr-stage {container-type:inline-size}
+.kr-root[data-tab="characters"] .kr-stage {background-position:center 86%}
 .kr-mini {position:absolute;z-index:11000;border:1px solid;border-radius:5px;display:grid;gap:.45cqw;text-align:center;padding:1cqw;font-size:1.04cqw;pointer-events:auto}
 .kr-mini>* {pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:none}
 .kr-mini strong {font-size:1.65cqw}
@@ -96,8 +94,7 @@
   .kr-main {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .kr-main .kr-side {display:flex;align-items:center;gap:4px;overflow:auto;padding:3px}
   .kr-side > *,.kr-side .kr-choice {flex:none;max-width:128px}
-  .kr-side .kr-sets {margin:0;display:flex;max-width:none;padding:0}
-  .kr-side h3,.kr-set span {display:none}
+  .kr-side h3 {display:none}
   .kr-root .kr-choice small {display:none}
   .kr-root .kr-side button {margin:0;min-height:30px}
   .kr-actions .kr-message {flex:1 0 100%;font-size:11px}
@@ -112,8 +109,8 @@
 .kr-grid button,.kr-tabs button {overflow-wrap:anywhere}
 .kr-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
 .kr-bg-edit {display:grid;gap:12px}
-.kr-bg-edit .kr-bg-share {display:flex;align-items:center;gap:9px;cursor:pointer}
-.kr-bg-edit input[type=checkbox] {width:18px;height:18px;flex:none;accent-color:var(--kr-gold)}
+.kr-root .kr-bg-share {display:flex;align-items:center;gap:9px;cursor:pointer}
+.kr-root .kr-bg-share input[type=checkbox] {width:18px;height:18px;flex:none;accent-color:var(--kr-gold)}
 .kr-bg-edit button {justify-self:start}
 .kr-bg-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(144px,100%),1fr));gap:10px}
 .kr-root button.kr-bg-tile {width:100%;height:auto;overflow:hidden;padding:0;background:#111b26;text-align:left}

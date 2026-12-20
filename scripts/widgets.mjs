@@ -1,5 +1,5 @@
-import {t} from "./i18n.mjs?v=0.6.2";
-import {artURL} from "./presence.mjs?v=0.6.2";
+import {t} from "./i18n.mjs?v=0.6.7";
+import {artURL} from "./presence.mjs?v=0.6.7";
 
 function element(tag,cls,text) {
   const node=document.createElement(tag);

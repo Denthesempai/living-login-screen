@@ -1,9 +1,11 @@
-import {t,weekdayNames} from "./i18n.mjs?v=0.6.2";
-import {putBackground,removeBackground} from "./backgrounds.mjs?v=0.6.2";
-import {artURL, publicRoster, validateCharacters} from "./presence.mjs?v=0.6.2";
-import {widgetPresets,widgetLimit,ID,themes,palette,defaultScreen,publicScreen} from "./screen.mjs?v=0.6.2";
-import {sceneLayout} from "./layout.mjs?v=0.6.2";
-import {prepareDraft, addPresets, changeCostume, addCostume, removeCostume, applySet, validateAppearance} from "./appearance.mjs?v=0.6.2";
+import {markEmblem, decorateSelect, emblemURL} from "./emblems.mjs?v=0.6.7";
+import {t,weekdayNames} from "./i18n.mjs?v=0.6.7";
+import {putBackground,removeBackground} from "./backgrounds.mjs?v=0.6.7";
+import {artURL, publicRoster, validateCharacters} from "./presence.mjs?v=0.6.7";
+import {widgetPresets,widgetLimit,ID,themes,palette,defaultScreen,publicScreen} from "./screen.mjs?v=0.6.7";
+import {sceneLayout} from "./layout.mjs?v=0.6.7";
+import {findCollection} from "./wardrobe.mjs?v=0.6.7";
+import {prepareDraft, addPresets, changeCostume, addCostume, removeCostume, validateAppearance} from "./appearance.mjs?v=0.6.7";
 
 export {ID};
 const base = new URL("../",import.meta.url);
@@ -179,10 +181,12 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
     stage.style.backgroundImage=url?"linear-gradient(90deg,#0d18228a,#20314328),url("+JSON.stringify(url)+")":"none";
     const list=node("select");
     const options=builtins().map(b=>({...b,label:b.src==="assets/backgrounds/rift-ui.png"?t("rift"):b.src==="assets/backgrounds/hearth.png"?t("hearth"):b.label}));
-    for (const {src,label} of [...options,...draft.backgroundDetails]) {
+    for (const {src,label,emblem} of [...options,...draft.backgroundDetails]) {
       const option=new Option(label,src,false,draft.background===src);
+      markEmblem(option,emblem);
       option.title=filePath(src);list.add(option);
     }
+    decorateSelect(list);
     list.title=filePath(draft.background);
     list.onchange=()=>{draft.background=list.value;redraw();};
     background.replaceChildren(field(t("background"),list),button(t("customBg"),()=>pickBackground()));
@@ -209,13 +213,24 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
       const share=node("label","kr-bg-share");
       share.append(checkbox,node("span","",t("shareBackground")));
       const replace=button(t("replaceArt"),()=>pickBackground(item.src));
-      card.append(field(t("name"),name),share,node("small","kr-help",t("backgroundPrivacy")),replace);
+      const icon=button(item.emblem?t("replaceIcon"):t("chooseIcon"),async()=>{
+        const path=await choose(filePath(item.emblem));
+        if (!path) return;
+        const src="@data/"+path;
+        if (!emblemURL(src)) return message(t("invalidIcon"),true);
+        item.emblem=src;
+        redraw();
+      });
+      const icons=node("div","kr-row");
+      icons.append(icon);
+      if (item.emblem) icons.append(button(t("remove"),()=>{delete item.emblem;redraw();}));
+      card.append(field(t("name"),name),icons,share,node("small","kr-help",t("backgroundPrivacy")),replace);
       controls.append(card);
     }
     for (const [heading,entries] of [[t("myBackgrounds"),draft.backgroundDetails],[t("builtIn"),builtins()]]) {
       if (!entries.length) continue;
       const grid=node("div","kr-bg-grid");
-      for (const {src,label} of entries) {
+      for (const {src,label,emblem} of entries) {
         const card=button("",()=>{draft.background=src;redraw();},"kr-bg-tile");
         card.setAttribute("aria-pressed",String(draft.background===src));
         card.title=filePath(src);
@@ -224,7 +239,9 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
           const image=node("img");image.alt="";image.loading="lazy";image.src=artURL(src,base);
           box.append(image);
         }
-        card.append(box,node("span","",label));
+        const caption=node("span","",label);
+        markEmblem(caption,emblem);
+        card.append(box,caption);
         grid.append(card);
       }
       controls.append(node("h3","",heading),grid);
@@ -232,7 +249,17 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
   }
   function costumeControls(c) {
     const row=node("div","kr-costume"), list=node("select");
-    for (const variant of c.costumes) list.add(new Option(variant.id==="base"?t("base"):variant.id==="new-year"?t("winter"):variant.label,variant.id,false,variant.id===c.costumeId));
+    const catalog=presets.wardrobe??{};
+    const key=findCollection(c,c.art.length-1,catalog);
+    const variants=catalog[key]?.variants??[];
+    for (const variant of c.costumes) {
+      const label=variant.id==="base"?t("base"):variant.id==="new-year"?t("winter"):variant.label;
+      const option=new Option(label,variant.id,false,variant.id===c.costumeId);
+      const stock=variants.find(v=>v.id===variant.id) ?? variants.find(v=>v.label===variant.label);
+      markEmblem(option,stock?.emblem);
+      list.add(option);
+    }
+    decorateSelect(list);
     list.onchange=()=>{changeCostume(c,list.value);redraw();};
     list.disabled=c.costumes.length===1;
     const add=button(t("addVariant"),()=>{
@@ -299,7 +326,7 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
     } catch (e) {message(e.message,true);}
   }
 
-  function number(title,object,key,initial,min,max,factor=1,step=1) {
+  function number(title,object,key,initial,min,max,factor=1,step=1,onChange) {
     const input=node("input");input.type="number";input.min=min;input.max=max;input.step=step;
     input.value=Number(((object[key]??initial)*factor).toFixed(4));
     input.oninput=()=>{
@@ -309,6 +336,7 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
       }
       if (!input.validity.valid || input.value==="") {submit.disabled=true;return;}
       object[key]=input.valueAsNumber/factor;
+      onChange?.(object[key]);
       submit.disabled=!!controls.querySelector("input:invalid");dirty();paint();
     };
     input.required=true;
@@ -329,18 +357,6 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
       }
     }
     side.append(button(t("newHero"),()=>pick(null,true),"kr-add"));
-    const sets=node("div","kr-sets");
-    sets.append(node("h3","",t("sets")));
-    for (const set of presets.sets) {
-      const b=button(set.id==="base"?t("base"):set.id==="new-year"?t("holiday"):set.label,()=>{applySet(draft,presets,set.id);redraw();},"kr-set");
-      b.title=t("applySet");
-      b.setAttribute("aria-pressed",String(draft.background===set.background && draft.characters.every(e=>
-        e.costumeId===set.costumeId || !e.costumes.some(c=>c.id===set.costumeId))));
-      const tile=node("span");
-      tile.style.backgroundImage="url("+JSON.stringify(artURL(set.background,base))+")";
-      b.prepend(tile);sets.append(b);
-    }
-    if(presets.sets.length) side.append(sets);
   }
   function choice(options,value,update) {
     const list=node("select");
@@ -533,7 +549,25 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
       header.append(title,button(t("replaceArt"),()=>pick(art)));
       if(c.art.length>1) header.append(button(t("remove"),()=>{c.art.splice(i,1);if(c.art.length===1)delete c.art[0].positionCm;redraw();}));
       const params=node("div","kr-params");
-      params.append(number(t("height"),art,"heightCm",170,20,300,1,"any"),
+      const collection=findCollection(c,i,presets.wardrobe??{});
+      const sync=node("input");
+      sync.type="checkbox";
+      sync.checked=art.sharedHeight ?? presets.wardrobe?.[collection]?.sharedHeight === true;
+      const syncHeight=cm=>{
+        for (const costume of c.costumes) {
+          if (costume.art?.length!==c.art.length) continue;
+          costume.art[i].sharedHeight=sync.checked;
+          if (sync.checked) costume.art[i].heightCm=cm;
+        }
+      };
+      sync.onchange=()=>{
+        art.sharedHeight=sync.checked;
+        syncHeight(art.heightCm);
+        dirty();
+      };
+      const link=node("label","kr-bg-share");
+      link.append(sync,node("span","",t("sharedHeight")));
+      params.append(number(t("height"),art,"heightCm",170,20,300,1,"any",syncHeight),
         number(t("scale"),art,"displayScale",1,1,200,100,"any"),
         number(t("width"),art,"widthScale",1,25,300,100,"any"));
       if(c.art.length>1 && !art.placement) {
@@ -547,7 +581,7 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
         else art.placement={x:50,y:50};
         redraw();
       });
-      block.append(header,params,mode);
+      block.append(header,params,link,mode);
       if(art.placement) block.append(coordinates(art.placement));
       controls.append(block);
     }

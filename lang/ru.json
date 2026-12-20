@@ -1,5 +1,9 @@
 {
   "LLS": {
+    "sharedHeight": "Один рост для всех костюмов",
+    "chooseIcon": "Выбрать SVG-эмблему",
+    "replaceIcon": "Заменить SVG-эмблему",
+    "invalidIcon": "Выберите SVG-файл из папки данных Foundry.",
     "backgrounds": "Фоны",
     "myBackgrounds": "Мои фоны",
     "builtIn": "Встроенные фоны",

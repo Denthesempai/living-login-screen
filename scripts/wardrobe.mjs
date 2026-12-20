@@ -1,6 +1,7 @@
-import {t} from "./i18n.mjs?v=0.6.2";
-import {artURL, validateCharacters} from "./presence.mjs?v=0.6.2";
-import {ID} from "./screen.mjs?v=0.6.2";
+import {markEmblem, decorateSelect, refreshEmblem} from "./emblems.mjs?v=0.6.7";
+import {t} from "./i18n.mjs?v=0.6.7";
+import {artURL, validateCharacters} from "./presence.mjs?v=0.6.7";
+import {ID} from "./screen.mjs?v=0.6.7";
 
 // Match artwork before falling back to an original slot with a GM-supplied image.
 // A second figure under one account keeps its own choices.
@@ -36,9 +37,9 @@ export function wardrobeFields(config, presets) {
     for (const [index] of entry.art.entries()) {
       const kind = findCollection(entry, index, catalog);
       if (!kind) continue;
-      const {label, variants} = catalog[kind];
+      const {label, variants, sharedHeight} = catalog[kind];
       fields.push({key:entry.id + ":" + index + ":" + kind, entryId:entry.id, index, kind,
-        label:entry.art.length > 1 ? label : entry.label, options:variants});
+        label:entry.art.length > 1 ? label : entry.label, options:variants, sharedHeight});
     }
   }
   return fields;
@@ -50,6 +51,17 @@ export function choicesFor(fields, raw) {
     options.some(v => v.id === raw?.[key]) ? [[key, raw[key]]] : []));
 }
 
+// Do not accept extra properties from a catalog's fit object.
+export function fitOutfit(art,option,sharedHeight) {
+  if (art.src===option.src) return {...art};
+  const next={...art,src:option.src,bounds:option.bounds};
+  for (const key of ["heightCm","displayScale","widthScale","positionCm","z"]) {
+    if (option.fit?.[key] !== undefined) next[key]=option.fit[key];
+  }
+  if (art.sharedHeight ?? sharedHeight) next.heightCm=art.heightCm;
+  return next;
+}
+
 export function dress(config, fields, choices) {
   const characters = config.characters.map(entry => ({...entry,art:entry.art.map(a=>({...a}))}));
   let background = config.background;
@@ -59,9 +71,7 @@ export function dress(config, fields, choices) {
     if (field.key === "background") background = option.src;
     else {
       const entry = characters.find(c => c.id === field.entryId);
-      const art=entry.art[field.index];
-      // Respect the current editor geometry when only one image of a pair changes.
-      if (art.src !== option.src) Object.assign(art,option.fit,{src:option.src,bounds:option.bounds});
+      entry.art[field.index]=fitOutfit(entry.art[field.index],option,field.sharedHeight);
     }
   }
   // Keep the first figure visible when a paired outfit changes width.
@@ -70,8 +80,9 @@ export function dress(config, fields, choices) {
     const [companion,hero] = entry.art;
     const pair = fields.filter(f=>f.entryId===entry.id);
     if (!pair[1]?.options.some(v=>v.partnerId)) continue;
-    const matched = pair.length===2 && pair.every(f=>choices[f.key]) &&
-      pair[0].options.find(v=>v.id===choices[pair[0].key])?.label === pair[1].options.find(v=>v.id===choices[pair[1].key])?.label;
+    const [first,second]=pair.map(f=>f.options.find(v=>v.id===choices[f.key]) ??
+      f.options.find(v=>v.src===entry.art[f.index].src));
+    const matched=first && second && (second.partnerId ?? second.id)===first.id;
     if (matched || hero.placement || companion.placement || hero.positionCm === undefined ||
         !entry.art.some((a,k)=>a.src !== config.characters[i].art[k].src)) continue;
     const width = companion.heightCm * (companion.displayScale ?? 1) * (companion.widthScale ?? 1) * companion.bounds.width / companion.bounds.height;
@@ -115,7 +126,10 @@ export function installWardrobe({config, presets, root, plain, baseURL, signal, 
     render(dress(config,fields,choices));
   }
   function fill(choices) {
-    for (const [key,list] of controls) list.value = choices[key] ?? "";
+    for (const [key,list] of controls) {
+      list.value = choices[key] ?? "";
+      refreshEmblem(list);
+    }
     show(choices);
   }
   const open = button("wardrobe",()=>{
@@ -132,11 +146,15 @@ export function installWardrobe({config, presets, root, plain, baseURL, signal, 
     const row = node("label");
     const list = node("select");
     list.dataset.slot = key;
-    list.add(new Option(t("gmChoice"),""));
+    const gm = new Option(t("gmChoice"),"");
+    list.add(gm);
     for (const option of options) {
       const name = option.id === "base" ? t("base") : option.id === "new-year" ? t("winter") : option.label;
-      list.add(new Option(name,option.id));
+      const item = new Option(name,option.id);
+      markEmblem(item,option.emblem);
+      list.add(item);
     }
+    decorateSelect(list);
     controls.set(key,list);
     row.append(node("span",label),list);
     panel.append(row);

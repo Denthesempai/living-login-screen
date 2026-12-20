@@ -1,0 +1,35 @@
+/* Browsers without customizable selects keep their native menu and the selected icon. */
+select.kll-illustrated.kll-mark, .kr-bg-tile span.kll-mark {
+  background-image:var(--kll-icon);
+  background-repeat:no-repeat;
+  background-position:8px center;
+  background-size:20px 20px;
+  padding-left:34px;
+  text-overflow:ellipsis;
+}
+@supports (appearance:base-select) {
+  select.kll-illustrated:not([multiple]), select.kll-illustrated::picker(select) {
+    appearance:base-select;
+  }
+  select.kll-illustrated:not([multiple]) {
+    display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
+  }
+  select.kll-illustrated::picker-icon {margin-left:auto;color:var(--lls-accent,#ebc485);flex:none}
+  select.kll-illustrated::picker(select) {
+    padding:4px;margin-block:4px;box-sizing:border-box;
+    background:#101923;color:#f8ecd6;border:1px solid #736146;border-radius:9px;
+    min-width:min(254px,90vw);max-width:94vw;max-height:min(528px,58dvh);
+    overflow-y:auto;scrollbar-width:thin;box-shadow:0 10px 24px #0006;
+  }
+  select.kll-illustrated:not([multiple]) option {
+    display:flex;align-items:center;white-space:normal;overflow-wrap:anywhere;gap:9px;
+    box-sizing:border-box;padding:7px 10px;min-height:36px;border-radius:5px;font:14px/1.3 "Segoe UI",sans-serif;
+    background-color:transparent;color:#f1e9da;
+  }
+  select.kll-illustrated:not([multiple]) option.kll-mark::before {
+    content:"";width:21px;height:21px;flex:none;background:var(--kll-icon) center/contain no-repeat;
+  }
+  select.kll-illustrated:not([multiple]) option:checked {background-color:#32323a;color:#ffda99}
+  select.kll-illustrated:not([multiple]) option:is(:hover,:focus-visible) {background-color:#30465a;color:white}
+  select.kll-illustrated option::checkmark {order:1;margin-left:auto;color:#ebc485}
+}

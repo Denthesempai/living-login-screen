@@ -2,7 +2,7 @@
   "id": "kailers-living-login",
   "title": "Living Login Screen",
   "description": "A system-independent Foundry login screen with live character silhouettes, custom themes, scheduling and widgets. Requires server access and the included join adapter for Foundry 14+.",
-  "version": "0.6.2",
+  "version": "0.6.7",
   "authors": [
     {
       "name": "Kailers"
@@ -42,7 +42,7 @@
   ],
   "url": "https://github.com/Denthesempai/living-login-screen",
   "manifest": "https://github.com/Denthesempai/living-login-screen/releases/latest/download/module.json",
-  "download": "https://github.com/Denthesempai/living-login-screen/releases/download/v0.6.2/living-login-screen.zip",
+  "download": "https://github.com/Denthesempai/living-login-screen/releases/download/v0.6.7/living-login-screen.zip",
   "bugs": "https://github.com/Denthesempai/living-login-screen/issues",
   "readme": "https://github.com/Denthesempai/living-login-screen/blob/main/README.md"
 }

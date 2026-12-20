@@ -1,8 +1,8 @@
-import {setLanguage,locale} from "./i18n.mjs?v=0.6.2";
+import {setLanguage,locale} from "./i18n.mjs?v=0.6.7";
 /* Starts the artwork independently of Foundry; attaches the original form when ready. */
-import {mountTheme, nativeAccountField, selectNativeAccount} from "./theme.mjs?v=0.6.2";
-import {worldDefaults,publicScreen} from "./screen.mjs?v=0.6.2";
-import {validateCharacters} from "./presence.mjs?v=0.6.2";
+import {mountTheme, nativeAccountField, selectNativeAccount} from "./theme.mjs?v=0.6.7";
+import {worldDefaults,publicScreen} from "./screen.mjs?v=0.6.7";
+import {validateCharacters} from "./presence.mjs?v=0.6.7";
 const baseURL = new URL("../", import.meta.url);
 let cleanup = () => {};
 
@@ -92,7 +92,7 @@ async function start() {
   const initial = foundryGame.data;
   if (Array.isArray(initial?.activeUsers)) theme.update(initial);
   if(view?.setup) {
-    const {offerSetup}=await import("./setup.mjs?v=0.6.2");
+    const {offerSetup}=await import("./setup.mjs?v=0.6.7");
     if(stopped) return;
     offerSetup(config,initial?.users??[],signal,draft=>{
       theme.destroy();

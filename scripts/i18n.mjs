@@ -1,9 +1,9 @@
 // The join page is rendered before Foundry initializes module translations.
 // Use the same catalogs as the in-world UI, without changing Foundry's own locale.
-import en from "../lang/en.json?v=0.6.2" with {type:"json"};
-import ru from "../lang/ru.json?v=0.6.2" with {type:"json"};
-import es from "../lang/es.json?v=0.6.2" with {type:"json"};
-import de from "../lang/de.json?v=0.6.2" with {type:"json"};
+import en from "../lang/en.json?v=0.6.7" with {type:"json"};
+import ru from "../lang/ru.json?v=0.6.7" with {type:"json"};
+import es from "../lang/es.json?v=0.6.7" with {type:"json"};
+import de from "../lang/de.json?v=0.6.7" with {type:"json"};
 
 const catalogs={en,ru,es,de};
 let fallback="en";

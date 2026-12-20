@@ -11,10 +11,13 @@ This example defines one alternate outfit for the character named Mira in a worl
   "example": {
     "mira": {
       "label": "Mira",
+      "sharedHeight": true,
       "variants": [
         {
           "id": "coat",
           "label": "Winter coat",
+          "emblem": "@data/shared-art/snowflake.svg",
+          "fit": {"displayScale": 1.04, "widthScale": 1},
           "src": "@data/shared-art/mira-coat.png",
           "bounds": {
             "x": 0, "y": 0, "width": 1024, "height": 1536,
@@ -32,3 +35,10 @@ This example defines one alternate outfit for the character named Mira in a worl
 - To bind a specific slot, add `"binding": {"id": "hero-123", "index": 0}` next to `"label"` with the actual roster entry ID and zero-based figure index. For a two-figure team, define each slot separately.
 - The bounds describe the visible rectangle in the original image, in pixels. Use the full canvas when intentional padding should be preserved. By default the figure keeps the GM's height and placement.
 - Refresh the join page after editing. Choose an outfit, then save. Use **Reset** and **Save** to return to the GM settings.
+
+## Optional settings
+
+- Put your own SVG at `shared-art/snowflake.svg` or omit `emblem`. Only local `@data/` SVG paths are accepted. For backgrounds, pick the icon in the GM editor.
+- `sharedHeight` keeps the height of the current figure while trying on outfits. The GM can override this default per figure. The editor links figures at the same index in outfits with the same number of figures.
+- `fit` adjusts the art for this outfit. A scale of 1 is 100%. Set `displayScale` for uniform scaling and `widthScale` for horizontal adjustments. You can also set `heightCm` when heights are independent, `positionCm` for horizontal placement in a group and `z` for stacking.
+- For a pair, set `partnerId` on an outfit of the second figure to the matching outfit ID of the first figure. The GM editor then offers them as a pair. Players can still mix the two.

@@ -1,10 +1,10 @@
-import {t,locale} from "./i18n.mjs?v=0.6.2";
-import {resolveEntry, validateConfig, artURL} from "./presence.mjs?v=0.6.2";
-import {defaultScreen,palette,publicScreen,editorSources} from "./screen.mjs?v=0.6.2";
-import {installWardrobe} from "./wardrobe.mjs?v=0.6.2";
-import {createWidgets} from "./widgets.mjs?v=0.6.2";
-import {calculateLayout,sceneLayout} from "./layout.mjs?v=0.6.2";
-import {sessionTimeLabel, nextSessionInstant} from "./schedule.mjs?v=0.6.2";
+import {t,locale} from "./i18n.mjs?v=0.6.7";
+import {resolveEntry, validateConfig, artURL} from "./presence.mjs?v=0.6.7";
+import {defaultScreen,palette,publicScreen,editorSources} from "./screen.mjs?v=0.6.7";
+import {installWardrobe} from "./wardrobe.mjs?v=0.6.7";
+import {createWidgets} from "./widgets.mjs?v=0.6.7";
+import {calculateLayout,sceneLayout} from "./layout.mjs?v=0.6.7";
+import {sessionTimeLabel, nextSessionInstant} from "./schedule.mjs?v=0.6.7";
 
 /** Adds artwork around the real form. Does not clone, replace, or submit that form. */
 export function mountTheme(config, {baseURL, onSelect, onPlain = () => {}, offlineDelayMs = config.offlineDelayMs ?? 4000} = {}) {

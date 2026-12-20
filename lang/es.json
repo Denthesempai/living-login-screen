@@ -1,5 +1,9 @@
 {
   "LLS": {
+    "sharedHeight": "Misma altura para todos los atuendos",
+    "chooseIcon": "Elegir icono SVG",
+    "replaceIcon": "Cambiar icono SVG",
+    "invalidIcon": "Elige un archivo SVG de la carpeta de datos de Foundry.",
     "backgrounds": "Fondos",
     "myBackgrounds": "Mis fondos",
     "builtIn": "Fondos incluidos",

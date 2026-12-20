@@ -1,4 +1,4 @@
-import {t} from "./i18n.mjs?v=0.6.2";
+import {t} from "./i18n.mjs?v=0.6.7";
 /** Pure binding logic. No actor ownership or game mechanics are consulted. */
 export function resolveEntry(entry, snapshot) {
   if (!Array.isArray(snapshot?.users) || !Array.isArray(snapshot?.activeUsers)) {
@@ -48,6 +48,7 @@ export function validateCharacters(characters) {
     for (const art of e.art) {
       artURL(art.src, "https://local.invalid/modules/kailers-living-login/");
       if ((art.placement !== undefined && !["x","y"].every(k=>Number.isFinite(art.placement?.[k]) && art.placement[k]>=0 && art.placement[k]<=100))
+          || (art.sharedHeight !== undefined && typeof art.sharedHeight !== "boolean")
           || (art.widthScale !== undefined && (!Number.isFinite(art.widthScale) || art.widthScale < .25 || art.widthScale > 3))
           || (art.positionCm !== undefined && (!Number.isFinite(art.positionCm) || art.positionCm < 0 || art.positionCm > 600))
           || (art.z !== undefined && !Number.isInteger(art.z))
@@ -66,9 +67,9 @@ export function publicRoster(roster) {
   if (roster?.version !== 1) throw new Error(t("badVersion"));
   return validateCharacters(roster.characters.map(({id,label,usernames,primaryUsername,accent,displayScale,art}) => ({
     id,label,usernames,primaryUsername,accent,displayScale,
-    art: art.map(({src,z,heightCm,displayScale,widthScale,positionCm,placement,bounds}) => {
+    art: art.map(({src,z,heightCm,sharedHeight,displayScale,widthScale,positionCm,placement,bounds}) => {
       const {x,y,width,height,imageWidth,imageHeight} = bounds;
-      return {src,z,heightCm,displayScale,widthScale,positionCm,placement:placement===undefined?undefined:{x:placement?.x,y:placement?.y},bounds:{x,y,width,height,imageWidth,imageHeight}};
+      return {src,z,heightCm,sharedHeight,displayScale,widthScale,positionCm,placement:placement===undefined?undefined:{x:placement?.x,y:placement?.y},bounds:{x,y,width,height,imageWidth,imageHeight}};
     })
   })));
 }

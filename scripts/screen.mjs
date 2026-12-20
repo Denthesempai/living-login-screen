@@ -1,9 +1,9 @@
-import {t} from "./i18n.mjs?v=0.6.2";
+import {t} from "./i18n.mjs?v=0.6.7";
 export const ID = "kailers-living-login";
-import {artURL} from "./presence.mjs?v=0.6.2";
+import {artURL} from "./presence.mjs?v=0.6.7";
 
 export const themes = {
-  original:["Original · Kailers", "#10161f","#17212b","#eee9df","#d6bb88",'Georgia, serif','"Segoe UI", sans-serif'],
+  original:["Original", "#10161f","#17212b","#eee9df","#d6bb88",'Georgia, serif','"Segoe UI", sans-serif'],
   dnd:["Dungeons & Dragons", "#200f0e","#341718","#fff0d3","#ffba74",'"Modesto Condensed", "Palatino Linotype", Georgia, serif','Georgia, serif'],
   pf2e:["Pathfinder 2e", "#10172b","#202b46","#fff2d6","#edbd65",'"Amiri", Cambria, serif','"Signika", "Segoe UI", sans-serif'],
   wh40k:["Warhammer 40,000", "#0c100e","#252923","#ede9d4","#d0b576",'"Agency FB", Impact, "Arial Narrow", sans-serif','"Lucida Console", monospace'],
@@ -33,7 +33,7 @@ export function widgetPresets(config) {
 }
 export function defaultScreen(config) {
   const legacy=!!config.site;
-  return {theme:"original",colors:{},title:config.title,eyebrow:legacy?"FORCE MAJEURE":"",logo:config.logo||"",
+  return {theme:"original",colors:{},title:config.title,eyebrow:"",logo:config.logo||"",
     login:{x:legacy?0:50,y:50},schedule:{mode:legacy?"weekly":"off",weekday:0,hour:17,minute:30,
       utcOffsetMinutes:0,date:"",...config.schedule},widgets:widgetPresets(config)};
 }
@@ -102,9 +102,9 @@ export function setupKey(worldId) {
 }
 export async function editorSources(config) {
   if(!config.site) {
-    const defaults={backgrounds:[{src:"",label:t("gradient")}],sets:[],costumes:{}};
+    const defaults={backgrounds:[{src:"",label:t("gradient")}],costumes:{}};
     // Optional public, world-specific wardrobe. Never publish hidden GM costumes.
-    if (!config.characters?.length || !/^[a-zA-Z0-9_-]+$/.test(config.worldId)) return defaults;
+    if (!/^[a-zA-Z0-9_-]+$/.test(config.worldId)) return defaults;
     try {
       const res = await fetch(new URL("config/wardrobes.json",base),{cache:"no-store"});
       if (res.ok) {

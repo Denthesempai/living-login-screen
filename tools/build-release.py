@@ -17,7 +17,8 @@ if json.loads((root / "config/wardrobes.json").read_bytes()) != {}:
     raise ValueError("Do not distribute any world wardrobes")
 files = [
     "config/wardrobes.json", "scripts/backgrounds.mjs", "scripts/wardrobe.mjs",
-    "module.json", "README.md", "README.ru.md", "docs/themes.png", "docs/setup.png",
+    "module.json", "README.md", "README.ru.md", "docs/wardrobes.md",
+    "scripts/emblems.mjs", "styles/emblems.css",
     "config/kailers.json", "tools/install-adapter.mjs", "tools/install-join-adapter.ps1",
     "server/early-view.mjs", "server/site-feed.mjs", "styles/join.css", "styles/roster.css",
     "lang/en.json", "lang/ru.json", "lang/de.json", "lang/es.json",
@@ -31,6 +32,10 @@ with ZipFile(output / name, "w") as archive:
         entry = ZipInfo(path)
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
-        archive.writestr(entry, (root / path).read_bytes(), compress_type=ZIP_DEFLATED)
+        data = (root / path).read_bytes()
+        if path.startswith("README"):
+            prefix = f"{meta['url']}/raw/v{meta['version']}/docs/"
+            data = data.replace(b"](docs/", b"](" + prefix.encode())
+        archive.writestr(entry, data, compress_type=ZIP_DEFLATED)
 (output / "module.json").write_bytes(manifest)
 print(f"Built {name} with {len(files)} files for v{meta['version']}")
