@@ -24,7 +24,11 @@ export async function readAppearance(worldId, plain, settings = globalThis.db?.S
     const roster=JSON.stringify(configured?publicRoster(saved):config.characters);
     const setup=enabled===true && !configured;
     const backgrounds=configured?publicBackgrounds(saved):[];
-    return {roster,background,view:{worldId,screen,background,backgrounds,setup,legacy:!!config.site,language:globalThis.config?.options?.language??"en"}};
+    // Publish only selection IDs, never private roster entries or deleted asset paths.
+    const removedWardrobe=Object.fromEntries((configured?saved.characters:[]).filter(e=>e.removedWardrobe)
+      .map(e=>[e.id,e.removedWardrobe]));
+    const removedBackgrounds=(configured?saved.removedBackgrounds??[]:[]).filter(src=>typeof src==="string" && !src.startsWith("@data/"));
+    return {roster,background,view:{worldId,screen,background,backgrounds,removedWardrobe,removedBackgrounds,setup,legacy:!!config.site,language:globalThis.config?.options?.language??"en"}};
   } catch {return {};}
 }
 

@@ -1,6 +1,6 @@
-import {t} from "./i18n.mjs?v=0.6.7";
+import {t} from "./i18n.mjs?v=0.7.0";
 export const ID = "kailers-living-login";
-import {artURL} from "./presence.mjs?v=0.6.7";
+import {artURL} from "./presence.mjs?v=0.7.0";
 
 export const themes = {
   original:["Original", "#10161f","#17212b","#eee9df","#d6bb88",'Georgia, serif','"Segoe UI", sans-serif'],

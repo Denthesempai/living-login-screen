@@ -1,8 +1,8 @@
-import {setLanguage,locale} from "./i18n.mjs?v=0.6.7";
+import {setLanguage,locale} from "./i18n.mjs?v=0.7.0";
 /* Starts the artwork independently of Foundry; attaches the original form when ready. */
-import {mountTheme, nativeAccountField, selectNativeAccount} from "./theme.mjs?v=0.6.7";
-import {worldDefaults,publicScreen} from "./screen.mjs?v=0.6.7";
-import {validateCharacters} from "./presence.mjs?v=0.6.7";
+import {mountTheme, nativeAccountField, selectNativeAccount} from "./theme.mjs?v=0.7.0";
+import {worldDefaults,publicScreen} from "./screen.mjs?v=0.7.0";
+import {validateCharacters} from "./presence.mjs?v=0.7.0";
 const baseURL = new URL("../", import.meta.url);
 let cleanup = () => {};
 
@@ -54,6 +54,8 @@ async function start() {
     config.screen=publicScreen(view.screen,config);
     config.background=view.background;
     config.sharedBackgrounds=view.backgrounds??[];
+    config.removedWardrobe=view.removedWardrobe??{};
+    config.removedBackgrounds=view.removedBackgrounds??[];
   }
   const roster = document.getElementById("kll-roster")?.content?.textContent;
   if (roster) {
@@ -92,7 +94,7 @@ async function start() {
   const initial = foundryGame.data;
   if (Array.isArray(initial?.activeUsers)) theme.update(initial);
   if(view?.setup) {
-    const {offerSetup}=await import("./setup.mjs?v=0.6.7");
+    const {offerSetup}=await import("./setup.mjs?v=0.7.0");
     if(stopped) return;
     offerSetup(config,initial?.users??[],signal,draft=>{
       theme.destroy();

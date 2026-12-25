@@ -1,6 +1,6 @@
-import {emblemURL} from "./emblems.mjs?v=0.6.7";
-import {artURL} from "./presence.mjs?v=0.6.7";
-import {t} from "./i18n.mjs?v=0.6.7";
+import {emblemURL} from "./emblems.mjs?v=0.7.0";
+import {artURL} from "./presence.mjs?v=0.7.0";
+import {t} from "./i18n.mjs?v=0.7.0";
 
 const baseURL = new URL("../",import.meta.url);
 export function backgroundName(src) {
@@ -10,7 +10,7 @@ export function backgroundName(src) {
 // Old versions store a string list. Keep it usable for rollback, and store the
 // display name, player visibility and stable ID separately.
 export function prepareBackgrounds(draft,presets) {
-  draft.background ??= presets.backgrounds[0].src;
+  draft.background ??= availableBackgrounds(draft,presets)[0]?.src ?? "";
   draft.customBackgrounds ??= [];
   const previous = draft.backgroundDetails ?? [];
   draft.backgroundDetails = draft.customBackgrounds.map((src,i)=>{
@@ -61,13 +61,25 @@ export function putBackground(draft,presets,src,replace) {
     draft.customBackgrounds.push(src);
     draft.backgroundDetails.push({src,id,label:backgroundName(src),shared:true});
   }
+  const preset = presets.backgrounds.find(b=>b.src===src || b.alias===src);
+  if (preset && draft.removedBackgrounds) draft.removedBackgrounds=draft.removedBackgrounds.filter(x=>x!==preset.src && x!==preset.alias);
   draft.background=src;
+}
+
+export function availableBackgrounds(draft,presets) {
+  return presets.backgrounds.filter(b=>!draft.removedBackgrounds?.includes(b.src) &&
+    (!b.alias || !draft.removedBackgrounds?.includes(b.alias)) &&
+    (!b.alias || !draft.customBackgrounds?.includes(b.alias)));
 }
 
 export function removeBackground(draft,presets) {
   const src=draft.background;
-  if (!draft.customBackgrounds.includes(src)) return;
+  if (!src) return false;
+  const preset = presets.backgrounds.find(b=>b.src===src || b.alias===src);
+  if (!preset && !draft.customBackgrounds.includes(src)) return false;
+  if (preset) draft.removedBackgrounds = [...new Set([...(draft.removedBackgrounds ?? []),preset.src,...(preset.alias?[preset.alias]:[])])];
   draft.customBackgrounds=draft.customBackgrounds.filter(s=>s!==src);
   draft.backgroundDetails=draft.backgroundDetails.filter(b=>b.src!==src);
-  draft.background=presets.backgrounds[0].src;
+  draft.background=availableBackgrounds(draft,presets)[0]?.src ?? "";
+  return true;
 }

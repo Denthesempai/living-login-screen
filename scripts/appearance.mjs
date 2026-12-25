@@ -1,7 +1,7 @@
-import {t} from "./i18n.mjs?v=0.6.7";
-import {validateCharacters} from "./presence.mjs?v=0.6.7";
-import {prepareBackgrounds,checkBackgrounds} from "./backgrounds.mjs?v=0.6.7";
-import {findCollection, wardrobeFields, dress, fitOutfit} from "./wardrobe.mjs?v=0.6.7";
+import {t} from "./i18n.mjs?v=0.7.0";
+import {validateCharacters} from "./presence.mjs?v=0.7.0";
+import {prepareBackgrounds,checkBackgrounds} from "./backgrounds.mjs?v=0.7.0";
+import {findCollection, wardrobeFields, dress, fitOutfit} from "./wardrobe.mjs?v=0.7.0";
 
 const entries = roster => [...roster.characters, ...roster.reserve];
 
@@ -10,6 +10,7 @@ export function addPresets(entry, presets) {
   entry.costumeId ??= "base";
   entry.costumes ??= [{id:"base",label:t("base")}];
   const add = choice => {
+    if (entry.removedCostumeIds?.includes(choice.id)) return;
     if (entry.costumes.some(c=>c.id === choice.id || c.label.trim().toLowerCase() === choice.label.toLowerCase())) return;
     entry.costumes.push(structuredClone(choice));
   };
@@ -70,11 +71,46 @@ export function addCostume(entry) {
   changeCostume(entry,variant.id);
 }
 
-export function removeCostume(entry) {
-  const id = entry.costumeId;
-  if (!id.startsWith("custom-")) return;
-  changeCostume(entry,"base");
-  entry.costumes = entry.costumes.filter(c=>c.id !== id);
+export function removeCostume(entry, presets = {}, id = entry.costumeId) {
+  const removed = entry.costumes.find(c => c.id === id);
+  if (!removed || id === "base") return false;
+  const art = id === entry.costumeId ? entry.art : removed.art;
+  const catalog = presets.wardrobe ?? {};
+  const matches = [];
+  for (const [index, figure] of (art ?? []).entries()) {
+    const kind = findCollection({...entry,art}, index, catalog);
+    const variants = catalog[kind]?.variants ?? [];
+    const option = variants.find(v => v.id === id) ?? variants.find(v =>
+      v.src === figure.src && v.label.trim().toLowerCase() === removed.label.trim().toLowerCase());
+    if (option && option.id !== "base") matches.push([kind,option]);
+  }
+  // The hero's catalog ID also identifies a paired companion choice.
+  if (art?.length === 2) {
+    const heroKind = findCollection({...entry,art},1,catalog);
+    const companionKind = findCollection({...entry,art},0,catalog);
+    const hero = catalog[heroKind]?.variants.find(v => v.id === id) ?? matches.find(([k])=>k===heroKind)?.[1];
+    const partner = catalog[companionKind]?.variants.find(v=>v.id===hero?.partnerId);
+    if (partner) matches.push([companionKind,partner]);
+  }
+  if (entry.costumeId === id) changeCostume(entry,"base");
+  entry.costumes = entry.costumes.filter(c => c.id !== id);
+  const presetIds = [id,...matches.map(([,v])=>v.id)].filter(key=>!key.startsWith("custom-") ||
+    presets.costumes?.[entry.id]?.some(v=>v.id===key) || matches.some(([,v])=>v.id===key));
+  entry.removedCostumeIds = [...new Set([...(entry.removedCostumeIds ?? []),...presetIds])];
+  for (const [kind,option] of matches) {
+    entry.removedWardrobe ??= {};
+    const previous = Object.hasOwn(entry.removedWardrobe,kind) ? entry.removedWardrobe[kind] : [];
+    entry.removedWardrobe = {...entry.removedWardrobe,[kind]:[...new Set([...previous,option.id])]};
+  }
+  return true;
+}
+
+export function removeCharacter(draft, entry) {
+  const list = draft.characters.includes(entry) ? draft.characters : draft.reserve;
+  const index = list.indexOf(entry);
+  if (index < 0) return entry;
+  list.splice(index,1);
+  return list[index] ?? list.at(-1) ?? draft.characters[0] ?? draft.reserve[0];
 }
 
 export function validateAppearance(draft) {

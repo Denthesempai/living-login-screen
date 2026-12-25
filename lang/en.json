@@ -25,13 +25,13 @@
     "unsaved": "Unsaved changes",
     "background": "Background",
     "customBg": "+ Custom background",
-    "removeBg": "Remove background",
+    "removeBg": "Delete Background",
     "addVariant": "+ Variant",
     "variant": "Variant",
     "duplicate": "Copy the current variant and its dimensions",
     "untitled": "Untitled",
     "name": "Name",
-    "removeVariant": "Remove variant",
+    "removeVariant": "Delete Variant",
     "done": "Done",
     "save": "Save",
     "invalid": "Check the highlighted fields.",
@@ -102,7 +102,7 @@
     "right": "Move right →",
     "toReserve": "Move to reserve",
     "toScreen": "Show on screen",
-    "removeEntry": "Remove from list",
+    "removeEntry": "Delete Character",
     "removed": "Removed from the list. The file is intact. You can undo this before saving.",
     "displayName": "Display name",
     "primary": "Primary account",
@@ -181,6 +181,7 @@
     "noArt": "missing image",
     "loadingFeed": "Loading announcement…",
     "sessionTime": "Next session: {time}",
-    "collapse": "Collapse"
+    "collapse": "Collapse",
+    "confirmDeleteEntry": "Remove “{name}” from Living Login? The artwork files will stay in place."
   }
 }

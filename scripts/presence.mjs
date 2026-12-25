@@ -1,4 +1,4 @@
-import {t} from "./i18n.mjs?v=0.6.7";
+import {t} from "./i18n.mjs?v=0.7.0";
 /** Pure binding logic. No actor ownership or game mechanics are consulted. */
 export function resolveEntry(entry, snapshot) {
   if (!Array.isArray(snapshot?.users) || !Array.isArray(snapshot?.activeUsers)) {

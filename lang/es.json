@@ -25,13 +25,13 @@
     "unsaved": "Cambios sin guardar",
     "background": "Fondo",
     "customBg": "+ Fondo propio",
-    "removeBg": "Quitar fondo",
+    "removeBg": "Eliminar fondo",
     "addVariant": "+ Variante",
     "variant": "Variante",
     "duplicate": "Copiar la variante actual y sus dimensiones",
     "untitled": "Sin título",
     "name": "Nombre",
-    "removeVariant": "Quitar variante",
+    "removeVariant": "Eliminar variante",
     "done": "Listo",
     "save": "Guardar",
     "invalid": "Revisa los campos marcados.",
@@ -102,7 +102,7 @@
     "right": "Mover a la derecha →",
     "toReserve": "A la reserva",
     "toScreen": "Mostrar en pantalla",
-    "removeEntry": "Quitar de la lista",
+    "removeEntry": "Eliminar personaje",
     "removed": "Se quitó de la lista. El archivo se conserva. Puedes deshacerlo antes de guardar.",
     "displayName": "Nombre visible",
     "primary": "Cuenta principal",
@@ -181,6 +181,7 @@
     "noArt": "falta la imagen",
     "loadingFeed": "Cargando anuncio…",
     "sessionTime": "Próxima sesión: {time}",
-    "collapse": "Contraer"
+    "collapse": "Contraer",
+    "confirmDeleteEntry": "¿Quitar «{name}» de Living Login? Los archivos de imagen no se borrarán."
   }
 }

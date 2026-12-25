@@ -25,13 +25,13 @@
     "unsaved": "Ungespeicherte Änderungen",
     "background": "Hintergrund",
     "customBg": "+ Eigener Hintergrund",
-    "removeBg": "Hintergrund entfernen",
+    "removeBg": "Hintergrund löschen",
     "addVariant": "+ Variante",
     "variant": "Variante",
     "duplicate": "Aktuelle Variante mit ihren Maßen kopieren",
     "untitled": "Ohne Titel",
     "name": "Name",
-    "removeVariant": "Variante entfernen",
+    "removeVariant": "Variante löschen",
     "done": "Fertig",
     "save": "Speichern",
     "invalid": "Prüfe die markierten Felder.",
@@ -102,7 +102,7 @@
     "right": "Nach rechts →",
     "toReserve": "Zur Reserve",
     "toScreen": "Einblenden",
-    "removeEntry": "Aus Liste entfernen",
+    "removeEntry": "Charakter löschen",
     "removed": "Aus der Liste entfernt. Die Datei bleibt erhalten. Vor dem Speichern kannst du dies rückgängig machen.",
     "displayName": "Anzeigename",
     "primary": "Hauptkonto",
@@ -181,6 +181,7 @@
     "noArt": "Bild fehlt",
     "loadingFeed": "Vorschau wird geladen…",
     "sessionTime": "Nächste Sitzung: {time}",
-    "collapse": "Einklappen"
+    "collapse": "Einklappen",
+    "confirmDeleteEntry": "„{name}“ aus Living Login entfernen? Die Bilddateien bleiben erhalten."
   }
 }

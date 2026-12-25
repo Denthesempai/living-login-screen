@@ -1,7 +1,7 @@
-import {markEmblem, decorateSelect, refreshEmblem} from "./emblems.mjs?v=0.6.7";
-import {t} from "./i18n.mjs?v=0.6.7";
-import {artURL, validateCharacters} from "./presence.mjs?v=0.6.7";
-import {ID} from "./screen.mjs?v=0.6.7";
+import {markEmblem, decorateSelect, refreshEmblem} from "./emblems.mjs?v=0.7.0";
+import {t} from "./i18n.mjs?v=0.7.0";
+import {artURL, validateCharacters} from "./presence.mjs?v=0.7.0";
+import {ID} from "./screen.mjs?v=0.7.0";
 
 // Match artwork before falling back to an original slot with a GM-supplied image.
 // A second figure under one account keeps its own choices.
@@ -25,8 +25,10 @@ export function findCollection(entry, index, wardrobe) {
 
 export function wardrobeFields(config, presets) {
   const fields = [];
-  const backgrounds = presets.backgrounds.filter(b => b.id && b.src);
+  const removed = new Set(config.removedBackgrounds ?? []);
+  const backgrounds = presets.backgrounds.filter(b => b.id && b.src && !removed.has(b.src) && !removed.has(b.alias));
   for (const choice of config.sharedBackgrounds ?? []) {
+    if (removed.has(choice.src)) continue;
     const index = backgrounds.findIndex(b=>b.src === choice.src || b.alias === choice.src);
     if (index < 0) backgrounds.push(choice);
     else backgrounds[index] = {...choice,id:backgrounds[index].id};
@@ -38,8 +40,12 @@ export function wardrobeFields(config, presets) {
       const kind = findCollection(entry, index, catalog);
       if (!kind) continue;
       const {label, variants, sharedHeight} = catalog[kind];
+      const byEntry = Object.hasOwn(config.removedWardrobe ?? {},entry.id) ? config.removedWardrobe[entry.id] : {};
+      const blocked = Object.hasOwn(byEntry,kind) ? byEntry[kind] : [];
+      const options = variants.filter(v=>!blocked.includes(v.id));
+      if (!options.length) continue;
       fields.push({key:entry.id + ":" + index + ":" + kind, entryId:entry.id, index, kind,
-        label:entry.art.length > 1 ? label : entry.label, options:variants, sharedHeight});
+        label:entry.art.length > 1 ? label : entry.label, options, sharedHeight});
     }
   }
   return fields;

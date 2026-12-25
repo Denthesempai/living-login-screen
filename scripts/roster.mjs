@@ -1,11 +1,11 @@
-import {markEmblem, decorateSelect, emblemURL} from "./emblems.mjs?v=0.6.7";
-import {t,weekdayNames} from "./i18n.mjs?v=0.6.7";
-import {putBackground,removeBackground} from "./backgrounds.mjs?v=0.6.7";
-import {artURL, publicRoster, validateCharacters} from "./presence.mjs?v=0.6.7";
-import {widgetPresets,widgetLimit,ID,themes,palette,defaultScreen,publicScreen} from "./screen.mjs?v=0.6.7";
-import {sceneLayout} from "./layout.mjs?v=0.6.7";
-import {findCollection} from "./wardrobe.mjs?v=0.6.7";
-import {prepareDraft, addPresets, changeCostume, addCostume, removeCostume, validateAppearance} from "./appearance.mjs?v=0.6.7";
+import {markEmblem, decorateSelect, emblemURL} from "./emblems.mjs?v=0.7.0";
+import {t,weekdayNames} from "./i18n.mjs?v=0.7.0";
+import {putBackground,removeBackground,availableBackgrounds} from "./backgrounds.mjs?v=0.7.0";
+import {artURL, publicRoster, validateCharacters} from "./presence.mjs?v=0.7.0";
+import {widgetPresets,widgetLimit,ID,themes,palette,defaultScreen,publicScreen} from "./screen.mjs?v=0.7.0";
+import {sceneLayout} from "./layout.mjs?v=0.7.0";
+import {findCollection} from "./wardrobe.mjs?v=0.7.0";
+import {prepareDraft, addPresets, changeCostume, addCostume, removeCostume, removeCharacter, validateAppearance} from "./appearance.mjs?v=0.7.0";
 
 export {ID};
 const base = new URL("../",import.meta.url);
@@ -163,7 +163,12 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
   const dirty=()=>message(t("unsaved"));
   const redraw=()=>{dirty(); draw();};
   const active=()=>draft.characters.includes(selected);
-  const builtins=()=>presets.backgrounds.filter(b=>!b.alias || !draft.customBackgrounds.includes(b.alias));
+  const builtins=()=>availableBackgrounds(draft,presets);
+  const deletion=(label,name,remove)=>button(label,()=>{
+    if (!window.confirm(t("confirmDeleteEntry",{name}))) return;
+    remove();
+    redraw();
+  },"kr-delete");
   async function pickBackground(replace) {
     const current=draft, before=draft.background;
     try {
@@ -190,10 +195,10 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
     list.title=filePath(draft.background);
     list.onchange=()=>{draft.background=list.value;redraw();};
     background.replaceChildren(field(t("background"),list),button(t("customBg"),()=>pickBackground()));
-    if (draft.customBackgrounds.includes(draft.background)) background.append(button(t("removeBg"),()=>{
-      removeBackground(draft,presets);
-      redraw();
-    }));
+    if (draft.background) {
+      const current = [...options,...draft.backgroundDetails].find(b=>b.src===draft.background);
+      if (current) background.append(deletion(t("removeBg"),current.label,()=>removeBackground(draft,presets)));
+    }
   }
   function backgrounds() {
     const item=draft.backgroundDetails.find(b=>b.src===draft.background);
@@ -271,7 +276,11 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
       const variant=c.costumes.find(v=>v.id===c.costumeId);
       const name=node("input");name.type="text";name.value=variant.label;name.maxLength=64;
       name.oninput=()=>{variant.label=name.value.trim();list.selectedOptions[0].textContent=variant.label||t("untitled");dirty();};
-      row.append(field(t("name"),name),button(t("removeVariant"),()=>{removeCostume(c);redraw();}));
+      row.append(field(t("name"),name));
+    }
+    if (c.costumeId !== "base") {
+      const variant = c.costumes.find(v=>v.id===c.costumeId);
+      row.append(deletion(t("removeVariant"),list.selectedOptions[0]?.textContent ?? variant.label,()=>removeCostume(c,presets)));
     }
     return row;
   }
@@ -510,12 +519,7 @@ export function createEditor({config, presets, initial, accounts, choose, save, 
       list.splice(index,1);
       (visible?draft.reserve:draft.characters).push(c);redraw();
     },"kr-move"));
-    if (!visible) tools.append(button(t("removeEntry"),()=>{
-      list.splice(index,1);
-      selected=list[index]??list.at(-1)??draft.characters[0];
-      redraw();
-      message(t("removed"));
-    }));
+    tools.append(deletion(t("removeEntry"),c.label,()=>{selected=removeCharacter(draft,c);}));
     const ident=node("div","kr-ident"), name=node("input");
     name.type="text";name.value=c.label;name.maxLength=128;
     name.oninput=()=>{c.label=name.value.trim();navigation();dirty();};
